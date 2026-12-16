@@ -28,7 +28,6 @@ public class OrderService {
     private final CouponRepository couponRepository;
     private final Clock clock;
 
-
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         Member member = memberRepository.findById(memberId).orElseThrow();
         int total = 0;
