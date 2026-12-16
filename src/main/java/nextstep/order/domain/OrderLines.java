@@ -15,15 +15,19 @@ public class OrderLines {
 
     /** 할인 전 상품 금액 합계: 상품 가격 × 수량의 합. */
     public Money productTotal() {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return lines.stream()
+                .map(OrderLine::amount)
+                .reduce(Money.ZERO, Money::plus);
     }
 
     /** 재고가 모자란 항목이 하나라도 있으면 주문을 거절한다. */
     public void checkStock() {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        for (OrderLine line : lines) {
+            if (!line.hasEnoughStock()) throw new RuntimeException("재고 부족");
+        }
     }
 
     public void decreaseStock() {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        lines.forEach(OrderLine::decreaseStock);
     }
 }

@@ -19,14 +19,14 @@ public class OrderLine {
     }
 
     public Money amount() {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return product.priceOf(quantity);
     }
 
     public boolean hasEnoughStock() {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return product.hasStock(quantity);
     }
 
     public void decreaseStock() {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        product.decreaseStock(quantity);
     }
 }
