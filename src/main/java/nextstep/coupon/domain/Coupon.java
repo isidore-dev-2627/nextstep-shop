@@ -3,6 +3,8 @@ package nextstep.coupon.domain;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import nextstep.member.domain.Grade;
+import nextstep.order.domain.OrderAmount;
 
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -12,7 +14,7 @@ import javax.persistence.Id;
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Coupon {
+public class Coupon implements CouponPolicy {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,5 +33,11 @@ public class Coupon {
         this.type = type;
         this.amount = amount;
         this.rate = rate;
+    }
+
+    /** 쿠폰 종류에 맞는 할인 정책을 주문 금액에 적용한다. */
+    @Override
+    public OrderAmount applyTo(OrderAmount amount, Grade grade) {
+        return CouponKind.policyOf(type, this.amount, rate).applyTo(amount, grade);
     }
 }

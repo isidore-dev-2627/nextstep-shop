@@ -3,6 +3,8 @@ package nextstep.product.domain;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import nextstep.common.domain.Money;
+import nextstep.order.domain.Quantity;
 
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -30,7 +32,15 @@ public class Product {
         this.stock = stock;
     }
 
-    public void setStock(int stock) {
-        this.stock = stock;
+    public boolean hasStock(Quantity quantity) {
+        return stock >= quantity.value();
+    }
+
+    public void decreaseStock(Quantity quantity) {
+        this.stock -= quantity.value();
+    }
+
+    public Money priceOf(Quantity quantity) {
+        return Money.of(price).times(quantity.value());
     }
 }

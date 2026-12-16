@@ -1,0 +1,36 @@
+package nextstep.product.domain;
+
+import nextstep.common.domain.Money;
+import nextstep.order.domain.Quantity;
+import org.junit.jupiter.api.Test;
+
+import static nextstep.fixture.ProductBuilder.aProduct;
+import static org.assertj.core.api.Assertions.assertThat;
+
+class ProductTest {
+
+    @Test
+    void 재고가_주문_수량_이상이면_재고가_있다() {
+        Product product = aProduct().stock(2).build();
+
+        assertThat(product.hasStock(Quantity.of(2))).isTrue();
+        assertThat(product.hasStock(Quantity.of(3))).isFalse();
+    }
+
+    @Test
+    void 재고를_수량만큼_줄인다() {
+        Product product = aProduct().stock(10).build();
+
+        product.decreaseStock(Quantity.of(3));
+
+        assertThat(product.hasStock(Quantity.of(7))).isTrue();
+        assertThat(product.hasStock(Quantity.of(8))).isFalse();
+    }
+
+    @Test
+    void 수량만큼의_가격을_계산한다() {
+        Product product = aProduct().price(20_000).build();
+
+        assertThat(product.priceOf(Quantity.of(3))).isEqualTo(Money.of(60_000));
+    }
+}
