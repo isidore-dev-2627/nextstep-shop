@@ -2,11 +2,12 @@ package nextstep.order.application;
 
 import lombok.RequiredArgsConstructor;
 import nextstep.common.domain.Money;
-import nextstep.coupon.domain.Coupon;
+import nextstep.coupon.domain.CouponPolicy;
+import nextstep.coupon.domain.NoDiscount;
 import nextstep.coupon.infra.CouponRepository;
 import nextstep.member.domain.Member;
 import nextstep.member.infra.MemberRepository;
-import nextstep.order.domain.OrderAmount;
+import nextstep.order.domain.Order;
 import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;
 import nextstep.product.infra.ProductRepository;
@@ -23,6 +24,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OrderService {
 
+    private static final CouponPolicy NO_COUPON = new NoDiscount();
+
     private final MemberRepository memberRepository;
     private final ProductRepository productRepository;
     private final CouponRepository couponRepository;
@@ -34,22 +37,21 @@ public class OrderService {
         Member member = memberRepository.findById(memberId).orElseThrow();
         OrderLines orderLines = orderLines(productIds, quantities);
         orderLines.checkStock();
-        OrderAmount amount = OrderAmount.from(orderLines.productTotal())
-                .discountBy(member.getGrade());
-
-        if (couponCode != null) {
-            Coupon coupon = couponRepository.findByCode(couponCode);
-            amount = coupon.applyTo(amount, member.getGrade());
-        }
-        Money total = amount
-                .withShippingFee(member.getGrade())
-                .withSundayDiscount(LocalDate.now(clock))
-                .payment();
+        Order order = new Order(member.getGrade(), orderLines, coupon(couponCode));
+        Money total = order.payment(LocalDate.now(clock));
 
         paymentGateway.pay(member.getCardNo(), total.toInt());
         orderLines.decreaseStock();
         mailGateway.send(member.getEmail(), "주문 완료: " + total.toInt());
         return total.toInt();
+    }
+
+    /** 쿠폰 코드가 없으면 할인 없음. 등록되지 않은 코드면 null이 되어 결제 금액 계산에서 실패한다(레거시 동작). */
+    private CouponPolicy coupon(String couponCode) {
+        if (couponCode == null) {
+            return NO_COUPON;
+        }
+        return couponRepository.findByCode(couponCode);
     }
 
     private OrderLines orderLines(List<Long> productIds, List<Integer> quantities) {
