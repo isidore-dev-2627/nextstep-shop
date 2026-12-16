@@ -3,13 +3,19 @@ package nextstep.order.domain;
 import nextstep.common.domain.Money;
 import nextstep.member.domain.Grade;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.Objects;
 
 /**
  * 주문 금액. 할인 전 상품 금액 합계와, 할인·배송비를 반영해 가는 결제 금액을 함께 들고 다닌다.
  * 불변이며, 할인이나 배송비를 반영하면 새 주문 금액을 돌려준다.
  */
 public final class OrderAmount {
+
+    private static final Money SHIPPING_FEE = Money.of(3_000);
+    private static final Money FREE_SHIPPING_THRESHOLD = Money.of(50_000);
+    private static final Money SUNDAY_DISCOUNT = Money.of(1_000);
 
     private final Money productTotal;
     private final Money payment;
@@ -25,39 +31,72 @@ public final class OrderAmount {
         this(Money.of(productTotal), Money.of(payment), shippingFree);
     }
 
+    /** 할인 전 상품 금액 합계로 시작하는 주문 금액. */
     public static OrderAmount from(Money productTotal) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return new OrderAmount(productTotal, productTotal, false);
     }
 
     public OrderAmount discountBy(Grade grade) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return withPayment(grade.discount(payment));
     }
 
     public OrderAmount minus(Money discount) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return withPayment(payment.minus(discount));
     }
 
     public OrderAmount percentOff(int percent) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return withPayment(payment.percentOff(percent));
     }
 
+    /** 배송비를 붙이지 않게 한다. 금액은 그대로다. */
     public OrderAmount freeShipping() {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return new OrderAmount(productTotal, payment, true);
     }
 
     public boolean isProductTotalLessThan(Money money) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return productTotal.isLessThan(money);
     }
 
+    /** 결제 금액이 50,000원 미만이면 배송비 3,000원을 붙인다. 등급이나 쿠폰으로 면제되면 붙이지 않는다. */
     public OrderAmount withShippingFee(Grade grade) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        if (shippingFree || grade.isShippingFree() || !payment.isLessThan(FREE_SHIPPING_THRESHOLD)) {
+            return this;
+        }
+        return withPayment(payment.plus(SHIPPING_FEE));
     }
 
+    /** 일요일이면 1,000원을 뺀다. */
     public OrderAmount withSundayDiscount(LocalDate date) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        if (date.getDayOfWeek() != DayOfWeek.SUNDAY) {
+            return this;
+        }
+        return withPayment(payment.minus(SUNDAY_DISCOUNT));
     }
 
     public Money payment() {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return payment;
+    }
+
+    private OrderAmount withPayment(Money payment) {
+        return new OrderAmount(productTotal, payment, shippingFree);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof OrderAmount that)) return false;
+        return shippingFree == that.shippingFree
+                && productTotal.equals(that.productTotal)
+                && payment.equals(that.payment);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(productTotal, payment, shippingFree);
+    }
+
+    @Override
+    public String toString() {
+        return "OrderAmount{productTotal=" + productTotal + ", payment=" + payment + ", shippingFree=" + shippingFree + "}";
     }
 }
