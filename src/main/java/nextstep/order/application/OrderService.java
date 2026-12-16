@@ -6,7 +6,6 @@ import nextstep.coupon.domain.Coupon;
 import nextstep.coupon.infra.CouponRepository;
 import nextstep.member.domain.Member;
 import nextstep.member.infra.MemberRepository;
-import nextstep.order.infra.EmailSender;
 import nextstep.product.domain.Product;
 import nextstep.product.infra.ProductRepository;
 import org.springframework.stereotype.Service;
@@ -26,6 +25,7 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final CouponRepository couponRepository;
     private final PaymentGateway paymentGateway;
+    private final MailGateway mailGateway;
     private final Clock clock;
 
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
@@ -59,7 +59,7 @@ public class OrderService {
             Product p = productRepository.findById(productIds.get(i));
             p.setStock(p.getStock() - quantities.get(i));
         }
-        EmailSender.send(member.getEmail(), "주문 완료: " + total);
+        mailGateway.send(member.getEmail(), "주문 완료: " + total);
         return total;
     }
 }

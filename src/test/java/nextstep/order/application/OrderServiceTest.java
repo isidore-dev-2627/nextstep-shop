@@ -1,6 +1,7 @@
 package nextstep.order.application;
 
 import nextstep.fake.FakeCouponRepository;
+import nextstep.fake.FakeMailGateway;
 import nextstep.fake.FakeMemberRepository;
 import nextstep.fake.FakePaymentGateway;
 import nextstep.fake.FakeProductRepository;
@@ -28,11 +29,12 @@ class OrderServiceTest {
     private final FakeProductRepository productRepository = new FakeProductRepository();
     private final FakeCouponRepository couponRepository = new FakeCouponRepository();
     private final FakePaymentGateway paymentGateway = new FakePaymentGateway();
+    private final FakeMailGateway mailGateway = new FakeMailGateway();
     private static final ZoneId ZONE = ZoneId.of("Asia/Seoul");
     private static final LocalDate WEDNESDAY = LocalDate.of(2026, 12, 16);
 
     private final OrderService orderService = new OrderService(
-            memberRepository, productRepository, couponRepository, paymentGateway, fixedClock(WEDNESDAY));
+            memberRepository, productRepository, couponRepository, paymentGateway, mailGateway, fixedClock(WEDNESDAY));
 
     private static Clock fixedClock(LocalDate date) {
         return Clock.fixed(date.atStartOfDay(ZONE).toInstant(), ZONE);
