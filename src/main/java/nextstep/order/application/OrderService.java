@@ -1,5 +1,6 @@
 package nextstep.order.application;
 
+import lombok.RequiredArgsConstructor;
 import nextstep.common.domain.BusinessRuleException;
 import nextstep.coupon.domain.Coupon;
 import nextstep.coupon.infra.CouponRepository;
@@ -9,7 +10,6 @@ import nextstep.order.infra.EmailSender;
 import nextstep.order.infra.PaymentClient;
 import nextstep.product.domain.Product;
 import nextstep.product.infra.ProductRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +20,7 @@ import java.util.List;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class OrderService {
 
     private final MemberRepository memberRepository;
@@ -27,19 +28,6 @@ public class OrderService {
     private final CouponRepository couponRepository;
     private final Clock clock;
 
-    public OrderService(MemberRepository memberRepository, ProductRepository productRepository,
-                        CouponRepository couponRepository) {
-        this(memberRepository, productRepository, couponRepository, Clock.systemDefaultZone());
-    }
-
-    @Autowired
-    public OrderService(MemberRepository memberRepository, ProductRepository productRepository,
-                        CouponRepository couponRepository, Clock clock) {
-        this.memberRepository = memberRepository;
-        this.productRepository = productRepository;
-        this.couponRepository = couponRepository;
-        this.clock = clock;
-    }
 
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         Member member = memberRepository.findById(memberId).orElseThrow();
