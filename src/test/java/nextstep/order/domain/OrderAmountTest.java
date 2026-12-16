@@ -1,0 +1,81 @@
+package nextstep.order.domain;
+
+import nextstep.common.domain.Money;
+import nextstep.member.domain.Grade;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class OrderAmountTest {
+
+    private static final LocalDate WEDNESDAY = LocalDate.of(2026, 12, 16);
+    private static final LocalDate SUNDAY = LocalDate.of(2026, 12, 20);
+
+    @Test
+    void 처음에는_결제_금액이_상품_금액_합계와_같다() {
+        assertThat(OrderAmount.from(Money.of(20_000))).isEqualTo(new OrderAmount(20_000, 20_000, false));
+    }
+
+    @Test
+    void 할인해도_상품_금액_합계는_그대로다() {
+        OrderAmount amount = new OrderAmount(10_000, 10_000, false);
+
+        OrderAmount discounted = amount.discountBy(Grade.GOLD);
+
+        assertThat(discounted).isEqualTo(new OrderAmount(10_000, 9_500, false));
+        assertThat(discounted.isProductTotalLessThan(Money.of(10_000))).isFalse();
+    }
+
+    @Nested
+    class 배송비 {
+
+        @Test
+        void 결제_금액이_50000원_미만이면_3000원을_붙인다() {
+            OrderAmount amount = new OrderAmount(49_999, 49_999, false);
+
+            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(Money.of(52_999));
+        }
+
+        @Test
+        void 결제_금액이_50000원_이상이면_붙이지_않는다() {
+            OrderAmount amount = new OrderAmount(50_000, 50_000, false);
+
+            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(Money.of(50_000));
+        }
+
+        @Test
+        void 배송비가_면제되는_등급이면_붙이지_않는다() {
+            OrderAmount amount = new OrderAmount(20_000, 20_000, false);
+
+            assertThat(amount.withShippingFee(Grade.VIP).payment()).isEqualTo(Money.of(20_000));
+        }
+
+        @Test
+        void 무료_배송이면_붙이지_않는다() {
+            OrderAmount amount = new OrderAmount(20_000, 20_000, true);
+
+            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(Money.of(20_000));
+        }
+    }
+
+    @Nested
+    class 일요일_할인 {
+
+        @Test
+        void 일요일이면_1000원을_뺀다() {
+            OrderAmount amount = new OrderAmount(20_000, 23_000, false);
+
+            assertThat(amount.withSundayDiscount(SUNDAY).payment()).isEqualTo(Money.of(22_000));
+        }
+
+        @Test
+        void 일요일이_아니면_그대로다() {
+            OrderAmount amount = new OrderAmount(20_000, 23_000, false);
+
+            assertThat(amount.withSundayDiscount(WEDNESDAY).payment()).isEqualTo(Money.of(23_000));
+        }
+    }
+}
