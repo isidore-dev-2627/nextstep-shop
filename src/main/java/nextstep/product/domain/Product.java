@@ -33,15 +33,15 @@ public class Product {
     }
 
     public boolean hasStock(Quantity quantity) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return stock >= quantity.value();
     }
 
     public void decreaseStock(Quantity quantity) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        this.stock -= quantity.value();
     }
 
     public Money priceOf(Quantity quantity) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return Money.of(price).times(quantity.value());
     }
 
     public void setStock(int stock) {
