@@ -39,20 +39,19 @@ public class OrderService {
         }
         Money productTotal = total;   // 할인 전 상품 금액 합계
         boolean freeShipping = false;
-        if (member.getGrade().name().equals("VIP")) total = total.times(0.9);
-        else if (member.getGrade().name().equals("GOLD")) total = total.times(0.95);
+        total = member.getGrade().discount(total);
 
         if (couponCode != null) {
             Coupon c = couponRepository.findByCode(couponCode);
             if (c.getType() == 1) total = total.minus(Money.of(c.getAmount()));
             else if (c.getType() == 2) total = total.percentOff(c.getRate());
             else if (c.getType() == 3) {   // 무료 배송
-                if (member.getGrade().name().equals("VIP"))
+                if (member.getGrade().isShippingFree())
                     throw new BusinessRuleException("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
                 if (!productTotal.isLessThan(Money.of(10000))) freeShipping = true;
             }
         }
-        if (total.isLessThan(Money.of(50000)) && !member.getGrade().name().equals("VIP") && !freeShipping)
+        if (total.isLessThan(Money.of(50000)) && !member.getGrade().isShippingFree() && !freeShipping)
             total = total.plus(Money.of(3000));
         if (LocalDate.now(clock).getDayOfWeek() == DayOfWeek.SUNDAY) total = total.minus(Money.of(1000));
 
