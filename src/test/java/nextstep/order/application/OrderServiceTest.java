@@ -8,6 +8,9 @@ import nextstep.member.domain.Member;
 import nextstep.product.domain.Product;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 import static nextstep.fixture.MemberBuilder.aMember;
@@ -23,9 +26,16 @@ class OrderServiceTest {
     private final FakeMemberRepository memberRepository = new FakeMemberRepository();
     private final FakeProductRepository productRepository = new FakeProductRepository();
     private final FakeCouponRepository couponRepository = new FakeCouponRepository();
-    private final OrderService orderService = new OrderService(memberRepository, productRepository, couponRepository);
+    private static final ZoneId ZONE = ZoneId.of("Asia/Seoul");
+    private static final LocalDate WEDNESDAY = LocalDate.of(2026, 12, 16);
 
-    // 주의: 이 테스트는 일요일에 실행하면 실패한다. 왜일까? (OrderService.order()를 읽어 보자)
+    private final OrderService orderService = new OrderService(
+            memberRepository, productRepository, couponRepository, fixedClock(WEDNESDAY));
+
+    private static Clock fixedClock(LocalDate date) {
+        return Clock.fixed(date.atStartOfDay(ZONE).toInstant(), ZONE);
+    }
+
     @Test
     void 골드_회원은_상품_금액에서_5퍼센트_할인된_금액을_결제한다() {
         // given
