@@ -43,8 +43,4 @@ public class Product {
     public Money priceOf(Quantity quantity) {
         return Money.of(price).times(quantity.value());
     }
-
-    public void setStock(int stock) {
-        this.stock = stock;
-    }
 }
