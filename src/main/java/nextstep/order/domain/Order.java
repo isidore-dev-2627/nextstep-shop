@@ -23,6 +23,10 @@ public class Order {
     }
 
     public Money payment(LocalDate orderDate) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        OrderAmount discounted = OrderAmount.from(lines.productTotal()).discountBy(grade);
+        return coupon.applyTo(discounted, grade)
+                .withShippingFee(grade)
+                .withSundayDiscount(orderDate)
+                .payment();
     }
 }

@@ -14,7 +14,7 @@ import javax.persistence.Id;
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Coupon {
+public class Coupon implements CouponPolicy {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,6 +36,7 @@ public class Coupon {
     }
 
     /** 쿠폰 종류에 맞는 할인 정책을 주문 금액에 적용한다. */
+    @Override
     public OrderAmount applyTo(OrderAmount amount, Grade grade) {
         return CouponKind.policyOf(type, this.amount, rate).applyTo(amount, grade);
     }
