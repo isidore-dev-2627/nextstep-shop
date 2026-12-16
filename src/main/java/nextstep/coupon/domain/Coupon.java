@@ -37,6 +37,6 @@ public class Coupon {
 
     /** 쿠폰 종류에 맞는 할인 정책을 주문 금액에 적용한다. */
     public OrderAmount applyTo(OrderAmount amount, Grade grade) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return CouponKind.policyOf(type, this.amount, rate).applyTo(amount, grade);
     }
 }
