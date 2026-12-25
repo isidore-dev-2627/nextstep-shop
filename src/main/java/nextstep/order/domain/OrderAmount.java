@@ -36,11 +36,6 @@ public final class OrderAmount {
         this.shippingFree = shippingFree;
     }
 
-    /** 할인 전 상품 금액 합계로 시작하는 주문 금액. */
-    public static OrderAmount from(Money productTotal) {
-        return new OrderAmount(productTotal, productTotal, false);
-    }
-
     public OrderAmount discountBy(Grade grade) {
         return withPayment(grade.discount(payment));
     }
