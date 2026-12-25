@@ -13,13 +13,6 @@ public final class Money {
         this.value = value;
     }
 
-    public static Money of(int value) {
-        if (value == 0) {
-            return ZERO;
-        }
-        return new Money(value);
-    }
-
     public Money plus(Money other) {
         return new Money(value + other.value);
     }
