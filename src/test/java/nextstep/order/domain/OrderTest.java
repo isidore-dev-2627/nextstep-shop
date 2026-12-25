@@ -29,22 +29,22 @@ class OrderTest {
         Order order = new Order(Grade.GOLD, 상품_한개(52_000), NO_COUPON);
 
         // 52,000 × 0.95 = 49,400 + 배송비 3,000
-        assertThat(order.payment(WEDNESDAY)).isEqualTo(Money.of(52_400));
+        assertThat(order.payment(WEDNESDAY)).isEqualTo(new Money(52_400));
     }
 
     @Test
     void 쿠폰은_등급_할인_후_금액에_적용된다() {
-        Order order = new Order(Grade.GOLD, 상품_한개(60_000), new FixedAmountDiscount(Money.of(6_000)));
+        Order order = new Order(Grade.GOLD, 상품_한개(60_000), new FixedAmountDiscount(new Money(6_000)));
 
         // 60,000 × 0.95 = 57,000 - 6,000 = 51,000
-        assertThat(order.payment(WEDNESDAY)).isEqualTo(Money.of(51_000));
+        assertThat(order.payment(WEDNESDAY)).isEqualTo(new Money(51_000));
     }
 
     @Test
     void 무료_배송_쿠폰을_쓰면_배송비가_붙지_않는다() {
         Order order = new Order(Grade.NORMAL, 상품_한개(20_000), new FreeShipping());
 
-        assertThat(order.payment(WEDNESDAY)).isEqualTo(Money.of(20_000));
+        assertThat(order.payment(WEDNESDAY)).isEqualTo(new Money(20_000));
     }
 
     @Test
@@ -52,6 +52,6 @@ class OrderTest {
         Order order = new Order(Grade.NORMAL, 상품_한개(20_000), NO_COUPON);
 
         // 20,000 + 3,000 - 1,000
-        assertThat(order.payment(SUNDAY)).isEqualTo(Money.of(22_000));
+        assertThat(order.payment(SUNDAY)).isEqualTo(new Money(22_000));
     }
 }

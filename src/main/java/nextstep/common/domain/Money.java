@@ -21,25 +21,25 @@ public final class Money {
     }
 
     public Money plus(Money other) {
-        return of(value + other.value);
+        return new Money(value + other.value);
     }
 
     public Money minus(Money other) {
-        return of(value - other.value);
+        return new Money(value - other.value);
     }
 
     public Money times(int count) {
-        return of(value * count);
+        return new Money(value * count);
     }
 
     /** 비율을 곱한다. 원 미만은 버린다. 예: 10,001원 × 0.95 = 9,500원 */
     public Money times(double ratio) {
-        return of((int) (value * ratio));
+        return new Money((int) (value * ratio));
     }
 
     /** 퍼센트만큼 뺀다. 할인액의 원 미만은 버린다. 예: 12,345원의 10% 할인 = 12,345 - 1,234 */
     public Money percentOff(int percent) {
-        return of(value - value * percent / 100);
+        return new Money(value - value * percent / 100);
     }
 
     public boolean isLessThan(Money other) {

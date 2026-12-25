@@ -12,7 +12,7 @@ public enum CouponKind {
     FIXED_AMOUNT(1) {
         @Override
         CouponPolicy policy(int amount, int rate) {
-            return new FixedAmountDiscount(Money.of(amount));
+            return new FixedAmountDiscount(new Money(amount));
         }
     },
     RATE(2) {

@@ -13,16 +13,16 @@ import java.util.Objects;
  */
 public final class OrderAmount {
 
-    private static final Money SHIPPING_FEE = Money.of(3_000);
-    private static final Money FREE_SHIPPING_THRESHOLD = Money.of(50_000);
-    private static final Money SUNDAY_DISCOUNT = Money.of(1_000);
+    private static final Money SHIPPING_FEE = new Money(3_000);
+    private static final Money FREE_SHIPPING_THRESHOLD = new Money(50_000);
+    private static final Money SUNDAY_DISCOUNT = new Money(1_000);
 
     private final Money productTotal;
     private final Money payment;
     private final boolean shippingFree;
 
     public OrderAmount(int productTotal, int payment, boolean shippingFree) {
-        this(Money.of(productTotal), Money.of(payment), shippingFree);
+        this(new Money(productTotal), new Money(payment), shippingFree);
     }
 
     public OrderAmount(Money productTotal, Money payment, boolean shippingFree) {

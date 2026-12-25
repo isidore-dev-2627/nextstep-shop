@@ -16,7 +16,7 @@ class OrderAmountTest {
 
     @Test
     void 처음에는_결제_금액이_상품_금액_합계와_같다() {
-        assertThat(OrderAmount.from(Money.of(20_000))).isEqualTo(new OrderAmount(20_000, 20_000, false));
+        assertThat(OrderAmount.from(new Money(20_000))).isEqualTo(new OrderAmount(20_000, 20_000, false));
     }
 
     @Test
@@ -26,7 +26,7 @@ class OrderAmountTest {
         OrderAmount discounted = amount.discountBy(Grade.GOLD);
 
         assertThat(discounted).isEqualTo(new OrderAmount(10_000, 9_500, false));
-        assertThat(discounted.isProductTotalLessThan(Money.of(10_000))).isFalse();
+        assertThat(discounted.isProductTotalLessThan(new Money(10_000))).isFalse();
     }
 
     @Nested
@@ -36,28 +36,28 @@ class OrderAmountTest {
         void 결제_금액이_50000원_미만이면_3000원을_붙인다() {
             OrderAmount amount = new OrderAmount(49_999, 49_999, false);
 
-            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(Money.of(52_999));
+            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(new Money(52_999));
         }
 
         @Test
         void 결제_금액이_50000원_이상이면_붙이지_않는다() {
             OrderAmount amount = new OrderAmount(50_000, 50_000, false);
 
-            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(Money.of(50_000));
+            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(new Money(50_000));
         }
 
         @Test
         void 배송비가_면제되는_등급이면_붙이지_않는다() {
             OrderAmount amount = new OrderAmount(20_000, 20_000, false);
 
-            assertThat(amount.withShippingFee(Grade.VIP).payment()).isEqualTo(Money.of(20_000));
+            assertThat(amount.withShippingFee(Grade.VIP).payment()).isEqualTo(new Money(20_000));
         }
 
         @Test
         void 무료_배송이면_붙이지_않는다() {
             OrderAmount amount = new OrderAmount(20_000, 20_000, true);
 
-            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(Money.of(20_000));
+            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(new Money(20_000));
         }
     }
 
@@ -68,14 +68,14 @@ class OrderAmountTest {
         void 일요일이면_1000원을_뺀다() {
             OrderAmount amount = new OrderAmount(20_000, 23_000, false);
 
-            assertThat(amount.withSundayDiscount(SUNDAY).payment()).isEqualTo(Money.of(22_000));
+            assertThat(amount.withSundayDiscount(SUNDAY).payment()).isEqualTo(new Money(22_000));
         }
 
         @Test
         void 일요일이_아니면_그대로다() {
             OrderAmount amount = new OrderAmount(20_000, 23_000, false);
 
-            assertThat(amount.withSundayDiscount(WEDNESDAY).payment()).isEqualTo(Money.of(23_000));
+            assertThat(amount.withSundayDiscount(WEDNESDAY).payment()).isEqualTo(new Money(23_000));
         }
     }
 }

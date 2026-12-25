@@ -31,6 +31,6 @@ class ProductTest {
     void 수량만큼의_가격을_계산한다() {
         Product product = aProduct().price(20_000).build();
 
-        assertThat(product.priceOf(Quantity.of(3))).isEqualTo(Money.of(60_000));
+        assertThat(product.priceOf(Quantity.of(3))).isEqualTo(new Money(60_000));
     }
 }
