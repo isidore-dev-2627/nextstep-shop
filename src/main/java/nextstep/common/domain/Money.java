@@ -9,7 +9,7 @@ public final class Money {
 
     private final int value;
 
-    private Money(int value) {
+    public Money(int value) {
         this.value = value;
     }
 
