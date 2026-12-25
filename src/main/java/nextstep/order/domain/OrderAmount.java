@@ -21,6 +21,11 @@ public final class OrderAmount {
     private final Money payment;
     private final boolean shippingFree;
 
+    /** 할인 전 상품 금액 합계로 시작하는 주문 금액. 결제 금액은 상품 금액 합계와 같다. */
+    public OrderAmount(Money productTotal) {
+        this(productTotal, productTotal, false);
+    }
+
     public OrderAmount(int productTotal, int payment, boolean shippingFree) {
         this(new Money(productTotal), new Money(payment), shippingFree);
     }
