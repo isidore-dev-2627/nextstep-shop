@@ -40,7 +40,11 @@ public final class OrderAmount {
         return withPayment(grade.discount(payment));
     }
 
+    /** 할인 금액을 뺀다. 할인 금액이 결제 금액보다 크면 결제 금액까지만 빼서 0원이 된다. */
     public OrderAmount minus(Money discount) {
+        if (payment.isLessThan(discount)) {
+            return withPayment(Money.ZERO);
+        }
         return withPayment(payment.minus(discount));
     }
 
