@@ -41,11 +41,6 @@ public final class OrderAmount {
     }
 
     /** 할인 금액을 뺀다. 할인 금액이 결제 금액보다 크면 결제 금액까지만 빼서 0원이 된다. */
-    public OrderAmount minus(Money discount) {
-        return discount(discount);
-    }
-
-    /** 할인 금액을 뺀다. 할인 금액이 결제 금액보다 크면 결제 금액까지만 빼서 0원이 된다. */
     public OrderAmount discount(Money discount) {
         return withPayment(payment.minus(discount.min(payment)));
     }
