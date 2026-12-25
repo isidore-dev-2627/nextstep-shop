@@ -23,7 +23,7 @@ public class Order {
     }
 
     public Money payment(LocalDate orderDate) {
-        OrderAmount discounted = OrderAmount.from(lines.productTotal()).discountBy(grade);
+        OrderAmount discounted = new OrderAmount(lines.productTotal()).discountBy(grade);
         return coupon.applyTo(discounted, grade)
                 .withShippingFee(grade)
                 .withSundayDiscount(orderDate)

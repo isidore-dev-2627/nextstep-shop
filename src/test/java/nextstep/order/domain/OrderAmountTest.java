@@ -16,7 +16,7 @@ class OrderAmountTest {
 
     @Test
     void 처음에는_결제_금액이_상품_금액_합계와_같다() {
-        assertThat(OrderAmount.from(new Money(20_000))).isEqualTo(new OrderAmount(20_000, 20_000, false));
+        assertThat(new OrderAmount(new Money(20_000))).isEqualTo(new OrderAmount(20_000, 20_000, false));
     }
 
     @Test
