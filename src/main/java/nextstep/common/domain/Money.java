@@ -30,11 +30,6 @@ public final class Money {
         return new Money((int) (value * ratio));
     }
 
-    /** 퍼센트만큼 뺀다. 할인액의 원 미만은 버린다. 예: 12,345원의 10% 할인 = 12,345 - 1,234 */
-    public Money percentOff(int percent) {
-        return new Money(value - value * percent / 100);
-    }
-
     /** 퍼센트에 해당하는 금액. 원 미만은 버린다. 예: 12,345원의 10% = 1,234원 */
     public Money percent(int percent) {
         return new Money(value * percent / 100);

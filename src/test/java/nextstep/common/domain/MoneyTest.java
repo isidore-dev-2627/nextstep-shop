@@ -36,11 +36,6 @@ class MoneyTest {
     }
 
     @Test
-    void 퍼센트만큼_빼면_할인액의_원_미만은_버린다() {
-        assertThat(new Money(12_345).percentOff(10)).isEqualTo(new Money(11_111));
-    }
-
-    @Test
     void 퍼센트에_해당하는_금액의_원_미만은_버린다() {
         assertThat(new Money(12_345).percent(10)).isEqualTo(new Money(1_234));
     }
