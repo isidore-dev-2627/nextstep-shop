@@ -41,6 +41,12 @@ class MoneyTest {
     }
 
     @Test
+    void 두_금액_중_작은_금액을_고른다() {
+        assertThat(new Money(3_000).min(new Money(5_000))).isEqualTo(new Money(3_000));
+        assertThat(new Money(5_000).min(new Money(3_000))).isEqualTo(new Money(3_000));
+    }
+
+    @Test
     void 금액을_비교한다() {
         assertThat(new Money(49_999).isLessThan(new Money(50_000))).isTrue();
         assertThat(new Money(50_000).isLessThan(new Money(50_000))).isFalse();
