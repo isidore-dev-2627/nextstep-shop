@@ -10,7 +10,7 @@ public class OrderLine {
     private final Quantity quantity;
 
     public OrderLine(Product product, int quantity) {
-        this(product, Quantity.of(quantity));
+        this(product, new Quantity(quantity));
     }
 
     public OrderLine(Product product, Quantity quantity) {
