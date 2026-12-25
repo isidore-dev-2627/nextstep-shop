@@ -35,6 +35,11 @@ public final class Money {
         return new Money(value - value * percent / 100);
     }
 
+    /** 퍼센트에 해당하는 금액. 원 미만은 버린다. 예: 12,345원의 10% = 1,234원 */
+    public Money percent(int percent) {
+        throw new UnsupportedOperationException("아직 구현하지 않았다");
+    }
+
     public boolean isLessThan(Money other) {
         return value < other.value;
     }

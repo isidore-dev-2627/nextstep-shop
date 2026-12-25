@@ -41,6 +41,11 @@ class MoneyTest {
     }
 
     @Test
+    void 퍼센트에_해당하는_금액의_원_미만은_버린다() {
+        assertThat(new Money(12_345).percent(10)).isEqualTo(new Money(1_234));
+    }
+
+    @Test
     void 금액을_비교한다() {
         assertThat(new Money(49_999).isLessThan(new Money(50_000))).isTrue();
         assertThat(new Money(50_000).isLessThan(new Money(50_000))).isFalse();
