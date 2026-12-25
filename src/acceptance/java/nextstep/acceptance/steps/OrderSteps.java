@@ -1,19 +1,39 @@
 package nextstep.acceptance.steps;
 
+import io.cucumber.java.ParameterType;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nextstep.acceptance.support.OrderApi;
 import nextstep.acceptance.support.ProductApi;
+import nextstep.acceptance.support.ScenarioClock;
 import nextstep.acceptance.support.ScenarioContext;
+
+import java.time.DayOfWeek;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class OrderSteps {
 
-    private final ScenarioContext context;
+    private static final List<String> 요일_이름 = List.of("월", "화", "수", "목", "금", "토", "일");
 
-    public OrderSteps(ScenarioContext context) {
+    private final ScenarioContext context;
+    private final ScenarioClock clock;
+
+    public OrderSteps(ScenarioContext context, ScenarioClock clock) {
         this.context = context;
+        this.clock = clock;
+    }
+
+    @ParameterType("[월화수목금토일]요일")
+    public DayOfWeek 요일(String 이름) {
+        return DayOfWeek.of(요일_이름.indexOf(이름.substring(0, 1)) + 1);
+    }
+
+    @Given("주문일은 {요일}이다")
+    public void 주문일은(DayOfWeek 요일) {
+        clock.요일로_바꾼다(요일);
     }
 
     @When("{string}(이)(가) {string} {int}개를 주문하면")
