@@ -42,10 +42,7 @@ public final class OrderAmount {
 
     /** 할인 금액을 뺀다. 할인 금액이 결제 금액보다 크면 결제 금액까지만 빼서 0원이 된다. */
     public OrderAmount minus(Money discount) {
-        if (payment.isLessThan(discount)) {
-            return withPayment(Money.ZERO);
-        }
-        return withPayment(payment.minus(discount));
+        return withPayment(payment.minus(discount.min(payment)));
     }
 
     /** 결제 금액의 퍼센트만큼 뺀다. 할인액의 원 미만은 버리고, 결제 금액까지만 뺀다. */
@@ -55,11 +52,7 @@ public final class OrderAmount {
 
     /** 결제 금액의 퍼센트만큼 빼되, 할인액은 할인 한도를 넘지 않는다. 할인액의 원 미만은 버린다. */
     public OrderAmount percentOff(int percent, Money limit) {
-        Money discount = payment.percent(percent);
-        if (limit.isLessThan(discount)) {
-            return minus(limit);
-        }
-        return minus(discount);
+        return minus(payment.percent(percent).min(limit));
     }
 
     /** 배송비를 붙이지 않게 한다. 금액은 그대로다. */
