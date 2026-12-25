@@ -14,7 +14,7 @@
   - 적용: `OrderLine(Product, Quantity)` / `OrderLine(Product, int)`, `OrderAmount(Money, Money, boolean)` / `OrderAmount(int, int, boolean)`.
 - 주생성자는 생성자의 마지막에 위치해야 한다. (2단계 리뷰)
   - 부생성자를 먼저 두고, 모든 부생성자가 위임하는 주생성자를 맨 아래에 둔다. 읽는 사람은 마지막 생성자만 보면 객체가 어떤 필드로 이루어지는지 알 수 있다.
-  - 적용: 2단계 코드의 `OrderLine`, `OrderAmount`는 주생성자가 앞에 있다. 3단계에서 순서를 바꾼다.
+  - 적용: `OrderLine`은 `(Product, int)` → `(Product, Quantity)`, `OrderAmount`는 `(Money)` → `(int, int, boolean)` → `(Money, Money, boolean)` 순서다.
 - 객체의 값을 꺼내지 말고, 메시지를 보내라.
   - 적용: `member.getGrade().name().equals("VIP")` → `grade.isShippingFree()`, `p.setStock(p.getStock() - q)` → `product.decreaseStock(quantity)`.
 - 도메인 객체를 View에 노출하고 싶지 않으면 도메인 값 객체를 만들어 볼 수 있다.
@@ -36,7 +36,7 @@
 - 정적 팩터리 메서드 패턴 사용을 지양한다. (2단계 리뷰)
   - 기본은 생성자(`new Money(1_000)`)다. 생성자로는 할 수 없는 이유가 있을 때만 쓴다. 예: 캐싱으로 실제로 객체 수가 줄어드는 경우, 생성 방법이 여러 개라 이름으로 구분해야 하는 경우.
   - "나중에 캐싱할 수도 있다"는 이유로 미리 만들지 않는다. 메모리 이슈가 실제로 생기면 그때 위 불변 객체 규칙대로 정적 팩터리와 캐싱을 더한다.
-  - 적용: 2단계 코드의 `Money.of`(0원만 캐싱)와 `Quantity.of`(캐싱 없음)는 생성자로 충분하다는 리뷰를 받았다. 3단계에서 생성자로 바꾼다.
+  - 적용: 2단계 리뷰에서 `Money.of`(0원만 캐싱)와 `Quantity.of`(캐싱 없음)는 생성자로 충분하다는 지적을 받아 생성자로 바꿨다. `OrderAmount.from(Money)`도 부생성자 `OrderAmount(Money)`로 바꿨다. `Member.join`은 "가입"이라는 이름이 생성 의미를 구분하므로 남겼다.
 - 객체는 무엇인지, 그 역량으로 이름이 지어져야 한다. -er로 끝나는 이름은 지양해야 한다. 객체는 캡슐화된 데이터의 대표자이지, 내부 데이터를 다루는 절차가 아니다. 대표자로서 스스로 결정을 내리고 자립할 수 있는 자립적인 엔티티이다.
   - 적용: `EmailSender` → `MailGateway`, 할인 계산기 대신 `FixedAmountDiscount`·`RateDiscount`·`FreeShipping`.
 
