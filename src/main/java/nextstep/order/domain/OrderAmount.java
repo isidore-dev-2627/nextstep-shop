@@ -21,14 +21,14 @@ public final class OrderAmount {
     private final Money payment;
     private final boolean shippingFree;
 
+    public OrderAmount(int productTotal, int payment, boolean shippingFree) {
+        this(Money.of(productTotal), Money.of(payment), shippingFree);
+    }
+
     public OrderAmount(Money productTotal, Money payment, boolean shippingFree) {
         this.productTotal = productTotal;
         this.payment = payment;
         this.shippingFree = shippingFree;
-    }
-
-    public OrderAmount(int productTotal, int payment, boolean shippingFree) {
-        this(Money.of(productTotal), Money.of(payment), shippingFree);
     }
 
     /** 할인 전 상품 금액 합계로 시작하는 주문 금액. */
