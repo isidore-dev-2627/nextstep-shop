@@ -55,7 +55,11 @@ public final class OrderAmount {
 
     /** 결제 금액의 퍼센트만큼 빼되, 할인액은 할인 한도를 넘지 않는다. 할인액의 원 미만은 버린다. */
     public OrderAmount percentOff(int percent, Money limit) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        Money discount = payment.percent(percent);
+        if (limit.isLessThan(discount)) {
+            return minus(limit);
+        }
+        return minus(discount);
     }
 
     /** 배송비를 붙이지 않게 한다. 금액은 그대로다. */
