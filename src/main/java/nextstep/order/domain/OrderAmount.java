@@ -48,8 +48,9 @@ public final class OrderAmount {
         return withPayment(payment.minus(discount));
     }
 
+    /** 결제 금액의 퍼센트만큼 뺀다. 할인액의 원 미만은 버리고, 결제 금액까지만 뺀다. */
     public OrderAmount percentOff(int percent) {
-        return withPayment(payment.percentOff(percent));
+        return minus(payment.percent(percent));
     }
 
     /** 배송비를 붙이지 않게 한다. 금액은 그대로다. */
@@ -69,12 +70,12 @@ public final class OrderAmount {
         return withPayment(payment.plus(SHIPPING_FEE));
     }
 
-    /** 일요일이면 1,000원을 뺀다. */
+    /** 일요일이면 1,000원을 뺀다. 결제 금액이 0원보다 작아지지는 않는다. */
     public OrderAmount withSundayDiscount(LocalDate date) {
         if (date.getDayOfWeek() != DayOfWeek.SUNDAY) {
             return this;
         }
-        return withPayment(payment.minus(SUNDAY_DISCOUNT));
+        return minus(SUNDAY_DISCOUNT);
     }
 
     public Money payment() {
