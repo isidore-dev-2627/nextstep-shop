@@ -37,7 +37,7 @@ public final class Money {
 
     /** 두 금액 중 작은 금액. */
     public Money min(Money other) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return isLessThan(other) ? this : other;
     }
 
     public boolean isLessThan(Money other) {
