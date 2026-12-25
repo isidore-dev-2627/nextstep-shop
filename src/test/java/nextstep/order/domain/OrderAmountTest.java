@@ -30,6 +30,24 @@ class OrderAmountTest {
     }
 
     @Nested
+    class 할인_금액 {
+
+        @Test
+        void 할인_금액이_결제_금액보다_작으면_그만큼_뺀다() {
+            OrderAmount amount = new OrderAmount(30_000, 30_000, false);
+
+            assertThat(amount.minus(new Money(5_000))).isEqualTo(new OrderAmount(30_000, 25_000, false));
+        }
+
+        @Test
+        void 할인_금액이_결제_금액보다_크면_결제_금액까지만_빼서_0원이_된다() {
+            OrderAmount amount = new OrderAmount(10_000, 9_000, false);
+
+            assertThat(amount.minus(new Money(20_000))).isEqualTo(new OrderAmount(10_000, 0, false));
+        }
+    }
+
+    @Nested
     class 배송비 {
 
         @Test
