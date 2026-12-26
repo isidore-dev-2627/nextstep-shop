@@ -2,6 +2,7 @@ package nextstep.order.domain;
 
 import nextstep.common.domain.Money;
 import nextstep.member.domain.Grade;
+import nextstep.point.domain.PointUsage;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -146,6 +147,33 @@ class OrderAmountTest {
             OrderAmount amount = new OrderAmount(20_000, 23_000, false);
 
             assertThat(amount.withSundayDiscount(WEDNESDAY).payment()).isEqualTo(new Money(23_000));
+        }
+    }
+
+    @Nested
+    class 포인트_사용 {
+
+        @Test
+        void 사용한_포인트만큼_결제_금액에서_뺀다() {
+            OrderAmount amount = new OrderAmount(60_000, 57_000, false);
+
+            assertThat(amount.usePoint(new PointUsage(5_000)).payment()).isEqualTo(new Money(52_000));
+        }
+
+        @Test
+        void 결제_금액과_같은_포인트를_사용하면_0원이다() {
+            OrderAmount amount = new OrderAmount(20_000, 18_000, false);
+
+            assertThat(amount.usePoint(new PointUsage(18_000)).payment()).isEqualTo(Money.ZERO);
+        }
+
+        @Test
+        void 포인트로_결제한_금액은_적립_대상_금액에서도_빠진다() {
+            OrderAmount amount = new OrderAmount(30_000, 30_000, false);
+
+            // 30,000 + 배송비 3,000 - 포인트 1,000 = 32,000 → 32,000 - 배송비 3,000
+            assertThat(amount.withShippingFee(Grade.NORMAL).usePoint(new PointUsage(1_000)).pointEarnableAmount())
+                    .isEqualTo(new Money(29_000));
         }
     }
 

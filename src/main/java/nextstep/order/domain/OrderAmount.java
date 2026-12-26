@@ -2,6 +2,7 @@ package nextstep.order.domain;
 
 import nextstep.common.domain.Money;
 import nextstep.member.domain.Grade;
+import nextstep.point.domain.PointUsage;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -84,6 +85,11 @@ public final class OrderAmount {
             return this;
         }
         return discount(SUNDAY_DISCOUNT);
+    }
+
+    /** 포인트로 결제한 금액만큼 뺀다. */
+    public OrderAmount usePoint(PointUsage usage) {
+        throw new UnsupportedOperationException("아직 구현하지 않았다");
     }
 
     public Money payment() {
