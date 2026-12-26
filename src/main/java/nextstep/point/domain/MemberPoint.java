@@ -36,7 +36,7 @@ public class MemberPoint {
     }
 
     public void use(PointUsage usage) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        this.point = point.minus(usage.point());
     }
 
     public void earn(Point earned) {
