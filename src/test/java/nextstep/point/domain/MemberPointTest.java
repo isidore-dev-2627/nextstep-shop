@@ -1,8 +1,10 @@
 package nextstep.point.domain;
 
+import nextstep.common.domain.BusinessRuleException;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MemberPointTest {
 
@@ -38,5 +40,15 @@ class MemberPointTest {
         memberPoint.use(new PointUsage(3_000));
 
         assertThat(memberPoint.getPoint()).isEqualTo(Point.ZERO);
+    }
+
+    @Test
+    void 보유_포인트보다_많이_사용하면_실패하고_보유_포인트는_그대로다() {
+        MemberPoint memberPoint = new MemberPoint(MEMBER_ID, new Point(2_000));
+
+        assertThatThrownBy(() -> memberPoint.use(new PointUsage(3_000)))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("보유 포인트보다 많이 사용할 수 없습니다.");
+        assertThat(memberPoint.getPoint()).isEqualTo(new Point(2_000));
     }
 }
