@@ -89,7 +89,7 @@ public final class OrderAmount {
 
     /** 포인트로 결제한 금액만큼 뺀다. */
     public OrderAmount usePoint(PointUsage usage) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return withPayment(payment.minus(usage.toMoney()));
     }
 
     public Money payment() {

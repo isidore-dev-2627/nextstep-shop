@@ -13,6 +13,6 @@ public record PointUsage(Point point) {
 
     /** 사용할 포인트만큼의 금액. 1포인트는 1원이다. */
     public Money toMoney() {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return new Money(point.toInt());
     }
 }
