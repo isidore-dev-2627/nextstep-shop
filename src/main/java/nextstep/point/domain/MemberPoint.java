@@ -35,6 +35,10 @@ public class MemberPoint {
         this.point = point;
     }
 
+    public void use(PointUsage usage) {
+        throw new UnsupportedOperationException("아직 구현하지 않았다");
+    }
+
     public void earn(Point earned) {
         this.point = point.plus(earned);
     }
