@@ -44,6 +44,7 @@ public class Order {
         OrderAmount discounted = new OrderAmount(lines.productTotal()).discountBy(grade);
         return coupon.applyTo(discounted, grade)
                 .withShippingFee(grade)
-                .withSundayDiscount(orderDate);
+                .withSundayDiscount(orderDate)
+                .usePoint(pointUsage);
     }
 }
