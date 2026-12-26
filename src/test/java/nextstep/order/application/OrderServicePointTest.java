@@ -1,5 +1,6 @@
 package nextstep.order.application;
 
+import nextstep.common.domain.BusinessRuleException;
 import nextstep.common.domain.Money;
 import nextstep.fake.FakeCouponRepository;
 import nextstep.fake.FakeMailGateway;
@@ -14,6 +15,8 @@ import nextstep.point.domain.Point;
 import nextstep.product.domain.Product;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -163,6 +166,32 @@ class OrderServicePointTest {
             포인트를_사용해_한개_주문(member, 상품(60_000), 5_000);
 
             assertThat(paymentGateway.payments()).extracting(FakePaymentGateway.Payment::amount).containsExactly(52_000);
+        }
+    }
+
+    @Nested
+    class 포인트_사용_실패 {
+
+        @ParameterizedTest(name = "보유 {0}P, 상품 {1}원, 사용 {2}P → {3}")
+        @CsvSource(delimiter = '|', value = {
+                "2000  | 30000 | 3000  | 보유 포인트보다 많이 사용할 수 없습니다.",
+                "2000  | 30000 | 150   | 포인트는 100포인트 단위로 사용할 수 있습니다.",
+                "2000  | 30000 | -100  | 포인트는 0포인트 이상 사용할 수 있습니다.",
+                "50000 | 10000 | 20000 | 결제 금액보다 많은 포인트를 사용할 수 없습니다.",
+        })
+        void 사용_조건을_어기면_실패하고_결제_재고_포인트_메일이_바뀌지_않는다(int 보유, int 가격, int 사용, String 사유) {
+            Member member = 회원(Grade.NORMAL);
+            보유_포인트(member, 보유);
+            Product product = productRepository.save(aProduct().price(가격).stock(10).build());
+
+            assertThatThrownBy(() -> 포인트를_사용해_한개_주문(member, product, 사용))
+                    .isInstanceOf(BusinessRuleException.class)
+                    .hasMessage(사유);
+
+            assertThat(paymentGateway.payments()).isEmpty();
+            assertThat(product.getStock()).isEqualTo(10);
+            assertThat(보유_포인트(member)).isEqualTo(new Point(보유));
+            assertThat(mailGateway.mails()).isEmpty();
         }
     }
 }
