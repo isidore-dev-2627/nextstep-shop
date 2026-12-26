@@ -10,6 +10,8 @@ import nextstep.member.infra.MemberRepository;
 import nextstep.order.domain.Order;
 import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;
+import nextstep.point.domain.MemberPoint;
+import nextstep.point.domain.Point;
 import nextstep.point.infra.MemberPointRepository;
 import nextstep.product.infra.ProductRepository;
 import org.springframework.stereotype.Service;
@@ -37,20 +39,30 @@ public class OrderService {
 
     /** 주문하고 결제 금액과 적립 포인트를 돌려준다. 주문이 완료되면 회원에게 포인트를 적립한다. */
     public OrderResult order(OrderCommand command) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
-    }
-
-    public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
-        Member member = memberRepository.findById(memberId).orElseThrow();
-        OrderLines orderLines = orderLines(productIds, quantities);
+        Member member = memberRepository.findById(command.memberId()).orElseThrow();
+        OrderLines orderLines = orderLines(command.productIds(), command.quantities());
         orderLines.checkStock();
-        Order order = new Order(member.getGrade(), orderLines, coupon(couponCode));
-        Money total = order.payment(LocalDate.now(clock));
+        Order order = new Order(member.getGrade(), orderLines, coupon(command.couponCode()));
+        LocalDate today = LocalDate.now(clock);
+        Money total = order.payment(today);
+        Point earnedPoint = order.earnedPoint(today);
 
         paymentGateway.pay(member.getCardNo(), total.toInt());
         orderLines.decreaseStock();
+        earn(member, earnedPoint);
         mailGateway.send(member.getEmail(), "주문 완료: " + total.toInt());
-        return total.toInt();
+        return new OrderResult(total, earnedPoint);
+    }
+
+    public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
+        return order(new OrderCommand(memberId, productIds, quantities, couponCode)).total().toInt();
+    }
+
+    private void earn(Member member, Point earnedPoint) {
+        MemberPoint memberPoint = memberPointRepository.findByMemberId(member.getId())
+                .orElseGet(() -> new MemberPoint(member.getId()));
+        memberPoint.earn(earnedPoint);
+        memberPointRepository.save(memberPoint);
     }
 
     /** 쿠폰 코드가 없으면 할인 없음. 등록되지 않은 코드면 null이 되어 결제 금액 계산에서 실패한다(레거시 동작). */
