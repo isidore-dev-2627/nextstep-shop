@@ -12,6 +12,7 @@ import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;
 import nextstep.point.domain.MemberPoint;
 import nextstep.point.domain.Point;
+import nextstep.point.domain.PointUsage;
 import nextstep.point.infra.MemberPointRepository;
 import nextstep.product.infra.ProductRepository;
 import org.springframework.stereotype.Service;
@@ -37,30 +38,36 @@ public class OrderService {
     private final MailGateway mailGateway;
     private final Clock clock;
 
-    /** 주문하고 결제 금액과 적립 포인트를 돌려준다. 주문이 완료되면 회원에게 포인트를 적립한다. */
+    /**
+     * 주문하고 결제 금액, 사용한 포인트, 적립 포인트를 돌려준다.
+     * 주문이 완료되면 사용한 포인트를 빼고 적립 포인트를 더한다.
+     */
     public OrderResult order(OrderCommand command) {
         Member member = memberRepository.findById(command.memberId()).orElseThrow();
         OrderLines orderLines = orderLines(command.productIds(), command.quantities());
         orderLines.checkStock();
-        Order order = new Order(member.getGrade(), orderLines, coupon(command.couponCode()));
+        PointUsage pointUsage = new PointUsage(command.usePoint());
+        Order order = new Order(member.getGrade(), orderLines, coupon(command.couponCode()), pointUsage);
         LocalDate today = LocalDate.now(clock);
         Money total = order.payment(today);
         Point earnedPoint = order.earnedPoint(today);
 
         paymentGateway.pay(member.getCardNo(), total.toInt());
         orderLines.decreaseStock();
-        earn(member, earnedPoint);
+        changePoint(member, pointUsage, earnedPoint);
         mailGateway.send(member.getEmail(), "주문 완료: " + total.toInt());
-        return new OrderResult(total, Point.ZERO, earnedPoint);
+        return new OrderResult(total, pointUsage.point(), earnedPoint);
     }
 
+    /** 포인트를 쓰지 않는 주문. 결제 금액만 돌려준다. */
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         return order(new OrderCommand(memberId, productIds, quantities, couponCode)).total().toInt();
     }
 
-    private void earn(Member member, Point earnedPoint) {
+    private void changePoint(Member member, PointUsage pointUsage, Point earnedPoint) {
         MemberPoint memberPoint = memberPointRepository.findByMemberId(member.getId())
                 .orElseGet(() -> new MemberPoint(member.getId()));
+        memberPoint.use(pointUsage);
         memberPoint.earn(earnedPoint);
         memberPointRepository.save(memberPoint);
     }
