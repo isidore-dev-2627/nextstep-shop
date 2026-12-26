@@ -30,6 +30,6 @@ public enum Grade {
 
     /** 적립 대상 금액에 등급별 적립률(퍼센트)을 곱한 적립 포인트. 1포인트 미만은 버린다. */
     public Point earn(Money amount) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return new Point(amount.percent(pointRate).toInt());
     }
 }
