@@ -18,7 +18,8 @@ public class OrderController {
     @PostMapping
     public OrderResponse order(@RequestBody OrderRequest request) {
         OrderCommand command = new OrderCommand(
-                request.getMemberId(), request.getProductIds(), request.getQuantities(), request.getCouponCode());
+                request.getMemberId(), request.getProductIds(), request.getQuantities(), request.getCouponCode(),
+                request.getUsePoint());
         return new OrderResponse(orderService.order(command));
     }
 }
