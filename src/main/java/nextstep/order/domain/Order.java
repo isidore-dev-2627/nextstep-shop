@@ -25,14 +25,17 @@ public class Order {
     }
 
     public Money payment(LocalDate orderDate) {
-        OrderAmount discounted = new OrderAmount(lines.productTotal()).discountBy(grade);
-        return coupon.applyTo(discounted, grade)
-                .withShippingFee(grade)
-                .withSundayDiscount(orderDate)
-                .payment();
+        return amount(orderDate).payment();
     }
 
     public Point earnedPoint(LocalDate orderDate) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return grade.earn(amount(orderDate).pointEarnableAmount());
+    }
+
+    private OrderAmount amount(LocalDate orderDate) {
+        OrderAmount discounted = new OrderAmount(lines.productTotal()).discountBy(grade);
+        return coupon.applyTo(discounted, grade)
+                .withShippingFee(grade)
+                .withSundayDiscount(orderDate);
     }
 }
