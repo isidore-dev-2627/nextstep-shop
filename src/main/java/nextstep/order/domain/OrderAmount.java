@@ -1,5 +1,6 @@
 package nextstep.order.domain;
 
+import nextstep.common.domain.BusinessRuleException;
 import nextstep.common.domain.Money;
 import nextstep.member.domain.Grade;
 import nextstep.point.domain.PointUsage;
@@ -87,9 +88,13 @@ public final class OrderAmount {
         return discount(SUNDAY_DISCOUNT);
     }
 
-    /** 포인트로 결제한 금액만큼 뺀다. */
+    /** 포인트로 결제한 금액만큼 뺀다. 결제 금액보다 많은 포인트는 사용할 수 없다. */
     public OrderAmount usePoint(PointUsage usage) {
-        return withPayment(payment.minus(usage.toMoney()));
+        Money pointAmount = usage.toMoney();
+        if (payment.isLessThan(pointAmount)) {
+            throw new BusinessRuleException("결제 금액보다 많은 포인트를 사용할 수 없습니다.");
+        }
+        return withPayment(payment.minus(pointAmount));
     }
 
     public Money payment() {
