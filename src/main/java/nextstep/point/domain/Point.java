@@ -10,19 +10,22 @@ public final class Point {
     private final int value;
 
     public Point(int value) {
+        if (value < 0) {
+            throw new IllegalArgumentException("포인트는 0보다 작을 수 없습니다: " + value);
+        }
         this.value = value;
     }
 
     public Point plus(Point other) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return new Point(value + other.value);
     }
 
     public Point minus(Point other) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return new Point(value - other.value);
     }
 
     public boolean isLessThan(Point other) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return value < other.value;
     }
 
     public int toInt() {
