@@ -51,7 +51,7 @@ public class OrderService {
         orderLines.decreaseStock();
         earn(member, earnedPoint);
         mailGateway.send(member.getEmail(), "주문 완료: " + total.toInt());
-        return new OrderResult(total, earnedPoint);
+        return new OrderResult(total, Point.ZERO, earnedPoint);
     }
 
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {

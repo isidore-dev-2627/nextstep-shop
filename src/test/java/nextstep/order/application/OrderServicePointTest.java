@@ -61,6 +61,10 @@ class OrderServicePointTest {
         return orderService.order(new OrderCommand(member.getId(), List.of(product.getId()), List.of(1), null));
     }
 
+    private OrderResult 포인트를_사용해_한개_주문(Member member, Product product, int usePoint) {
+        return orderService.order(new OrderCommand(member.getId(), List.of(product.getId()), List.of(1), null, usePoint));
+    }
+
     @Nested
     class 포인트_적립 {
 
@@ -69,7 +73,7 @@ class OrderServicePointTest {
             OrderResult result = 한개_주문(회원(Grade.NORMAL), 상품(30_000));
 
             // 30,000 + 배송비 3,000 = 33,000 → (33,000 - 3,000) × 1% = 300
-            assertThat(result).isEqualTo(new OrderResult(new Money(33_000), new Point(300)));
+            assertThat(result).isEqualTo(new OrderResult(new Money(33_000), Point.ZERO, new Point(300)));
         }
 
         @Test
@@ -112,6 +116,53 @@ class OrderServicePointTest {
 
             assertThat(paymentGateway.payments()).extracting(FakePaymentGateway.Payment::amount).containsExactly(33_000);
             assertThat(mailGateway.mails()).extracting(FakeMailGateway.Mail::content).containsExactly("주문 완료: 33000");
+        }
+    }
+
+    @Nested
+    class 포인트_사용 {
+
+        @Test
+        void 포인트를_사용하면_결제_금액과_사용한_포인트와_적립_포인트를_돌려준다() {
+            Member member = 회원(Grade.GOLD);
+            보유_포인트(member, 10_000);
+
+            OrderResult result = 포인트를_사용해_한개_주문(member, 상품(60_000), 5_000);
+
+            // 60,000 × 0.95 = 57,000 - 5,000 = 52,000 → 52,000 × 2% = 1,040
+            assertThat(result).isEqualTo(new OrderResult(new Money(52_000), new Point(5_000), new Point(1_040)));
+        }
+
+        @Test
+        void 보유_포인트에서_사용한_포인트를_빼고_적립_포인트를_더한다() {
+            Member member = 회원(Grade.GOLD);
+            보유_포인트(member, 10_000);
+
+            포인트를_사용해_한개_주문(member, 상품(60_000), 5_000);
+
+            // 10,000 - 5,000 + 1,040
+            assertThat(보유_포인트(member)).isEqualTo(new Point(6_040));
+        }
+
+        @Test
+        void 보유_포인트를_모두_사용할_수_있다() {
+            Member member = 회원(Grade.VIP);
+            보유_포인트(member, 3_000);
+
+            포인트를_사용해_한개_주문(member, 상품(20_000), 3_000);
+
+            // 20,000 × 0.9 = 18,000 - 3,000 = 15,000 → 15,000 × 3% = 450 → 3,000 - 3,000 + 450
+            assertThat(보유_포인트(member)).isEqualTo(new Point(450));
+        }
+
+        @Test
+        void 포인트를_뺀_금액을_결제한다() {
+            Member member = 회원(Grade.GOLD);
+            보유_포인트(member, 10_000);
+
+            포인트를_사용해_한개_주문(member, 상품(60_000), 5_000);
+
+            assertThat(paymentGateway.payments()).extracting(FakePaymentGateway.Payment::amount).containsExactly(52_000);
         }
     }
 }
