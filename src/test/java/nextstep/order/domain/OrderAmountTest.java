@@ -148,4 +148,41 @@ class OrderAmountTest {
             assertThat(amount.withSundayDiscount(WEDNESDAY).payment()).isEqualTo(new Money(23_000));
         }
     }
+
+    @Nested
+    class 포인트_적립_대상_금액 {
+
+        @Test
+        void 배송비가_붙지_않았으면_결제_금액_그대로다() {
+            OrderAmount amount = new OrderAmount(60_000, 57_000, false);
+
+            assertThat(amount.withShippingFee(Grade.GOLD).pointEarnableAmount()).isEqualTo(new Money(57_000));
+        }
+
+        @Test
+        void 배송비가_붙었으면_결제_금액에서_배송비를_뺀다() {
+            OrderAmount amount = new OrderAmount(30_000, 30_000, false);
+
+            // 30,000 + 배송비 3,000 = 33,000 → 33,000 - 3,000
+            assertThat(amount.withShippingFee(Grade.NORMAL).pointEarnableAmount()).isEqualTo(new Money(30_000));
+        }
+
+        @Test
+        void 일요일_할인은_적립_대상_금액에서도_빠진다() {
+            OrderAmount amount = new OrderAmount(20_000, 20_000, false);
+
+            // 20,000 + 배송비 3,000 - 일요일 1,000 = 22,000 → 22,000 - 3,000
+            assertThat(amount.withShippingFee(Grade.NORMAL).withSundayDiscount(SUNDAY).pointEarnableAmount())
+                    .isEqualTo(new Money(19_000));
+        }
+
+        @Test
+        void 결제_금액이_배송비보다_적으면_0원이다() {
+            OrderAmount amount = new OrderAmount(10_000, 0, false);
+
+            // 0 + 배송비 3,000 - 일요일 1,000 = 2,000 → 2,000 - 3,000은 0원보다 작으므로 0원
+            assertThat(amount.withShippingFee(Grade.NORMAL).withSundayDiscount(SUNDAY).pointEarnableAmount())
+                    .isEqualTo(Money.ZERO);
+        }
+    }
 }

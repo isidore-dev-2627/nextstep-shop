@@ -84,6 +84,11 @@ public final class OrderAmount {
         return payment;
     }
 
+    /** 포인트 적립 대상 금액. 결제 금액에서 붙인 배송비를 뺀 금액이며, 0원보다 작아지지 않는다. */
+    public Money pointEarnableAmount() {
+        throw new UnsupportedOperationException("아직 구현하지 않았다");
+    }
+
     private OrderAmount withPayment(Money payment) {
         return new OrderAmount(productTotal, payment, shippingFree);
     }
