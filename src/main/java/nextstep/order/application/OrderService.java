@@ -10,6 +10,7 @@ import nextstep.member.infra.MemberRepository;
 import nextstep.order.domain.Order;
 import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;
+import nextstep.point.infra.MemberPointRepository;
 import nextstep.product.infra.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,9 +30,15 @@ public class OrderService {
     private final MemberRepository memberRepository;
     private final ProductRepository productRepository;
     private final CouponRepository couponRepository;
+    private final MemberPointRepository memberPointRepository;
     private final PaymentGateway paymentGateway;
     private final MailGateway mailGateway;
     private final Clock clock;
+
+    /** 주문하고 결제 금액과 적립 포인트를 돌려준다. 주문이 완료되면 회원에게 포인트를 적립한다. */
+    public OrderResult order(OrderCommand command) {
+        throw new UnsupportedOperationException("아직 구현하지 않았다");
+    }
 
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         Member member = memberRepository.findById(memberId).orElseThrow();
