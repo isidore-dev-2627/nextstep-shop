@@ -19,7 +19,7 @@ class OrderLinesTest {
                 new OrderLine(aProduct().price(20_000).build(), 2),
                 new OrderLine(aProduct().price(10_000).build(), 1)));
 
-        assertThat(lines.productTotal()).isEqualTo(Money.of(50_000));
+        assertThat(lines.productTotal()).isEqualTo(new Money(50_000));
     }
 
     @Test

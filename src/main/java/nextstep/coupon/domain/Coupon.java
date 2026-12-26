@@ -22,7 +22,7 @@ public class Coupon implements CouponPolicy {
 
     private String code;
 
-    private int type; // 1: 정액, 2: 정률, 3: 무료 배송
+    private int type; // 1: 정액, 2: 정률, 3: 무료 배송, 4: 할인 한도가 있는 정률 (amount = 할인 한도)
 
     private int amount;
 

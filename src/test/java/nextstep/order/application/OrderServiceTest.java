@@ -128,11 +128,11 @@ class OrderServiceTest {
         }
 
         @Test
-        void 정액_쿠폰이_주문_금액보다_크면_결제_금액이_음수가_될_수_있다() {
+        void 정액_쿠폰_할인은_등급_할인_후_금액까지만_적용되고_배송비는_그대로_붙는다() {
             Coupon coupon = 쿠폰(aCoupon().fixedAmount(5_000).build());
 
-            // 1,000 - 5,000 = -4,000 + 배송비 3,000
-            assertThat(한개_주문(회원(Grade.NORMAL), 상품(1_000), coupon)).isEqualTo(-1_000);
+            // 1,000원까지만 할인 → 0 + 배송비 3,000 (3단계 버그 수정 전에는 -1,000원이었다)
+            assertThat(한개_주문(회원(Grade.NORMAL), 상품(1_000), coupon)).isEqualTo(3_000);
         }
 
         @Test

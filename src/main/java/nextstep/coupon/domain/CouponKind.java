@@ -12,7 +12,7 @@ public enum CouponKind {
     FIXED_AMOUNT(1) {
         @Override
         CouponPolicy policy(int amount, int rate) {
-            return new FixedAmountDiscount(Money.of(amount));
+            return new FixedAmountDiscount(new Money(amount));
         }
     },
     RATE(2) {
@@ -25,6 +25,13 @@ public enum CouponKind {
         @Override
         CouponPolicy policy(int amount, int rate) {
             return new FreeShipping();
+        }
+    },
+    /** 할인 한도가 있는 정률 할인. 할인 한도는 amount에 담는다. */
+    RATE_WITH_LIMIT(4) {
+        @Override
+        CouponPolicy policy(int amount, int rate) {
+            return new LimitedRateDiscount(rate, new Money(amount));
         }
     };
 

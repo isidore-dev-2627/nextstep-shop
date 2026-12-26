@@ -16,7 +16,7 @@ class OrderAmountTest {
 
     @Test
     void 처음에는_결제_금액이_상품_금액_합계와_같다() {
-        assertThat(OrderAmount.from(Money.of(20_000))).isEqualTo(new OrderAmount(20_000, 20_000, false));
+        assertThat(new OrderAmount(new Money(20_000))).isEqualTo(new OrderAmount(20_000, 20_000, false));
     }
 
     @Test
@@ -26,7 +26,70 @@ class OrderAmountTest {
         OrderAmount discounted = amount.discountBy(Grade.GOLD);
 
         assertThat(discounted).isEqualTo(new OrderAmount(10_000, 9_500, false));
-        assertThat(discounted.isProductTotalLessThan(Money.of(10_000))).isFalse();
+        assertThat(discounted.isProductTotalLessThan(new Money(10_000))).isFalse();
+    }
+
+    @Nested
+    class 할인_금액 {
+
+        @Test
+        void 할인_금액이_결제_금액보다_작으면_그만큼_뺀다() {
+            OrderAmount amount = new OrderAmount(30_000, 30_000, false);
+
+            assertThat(amount.discount(new Money(5_000))).isEqualTo(new OrderAmount(30_000, 25_000, false));
+        }
+
+        @Test
+        void 할인_금액이_결제_금액보다_크면_결제_금액까지만_빼서_0원이_된다() {
+            OrderAmount amount = new OrderAmount(10_000, 9_000, false);
+
+            assertThat(amount.discount(new Money(20_000))).isEqualTo(new OrderAmount(10_000, 0, false));
+        }
+
+        @Test
+        void 할인율이_100퍼센트를_넘어도_결제_금액까지만_빼서_0원이_된다() {
+            OrderAmount amount = new OrderAmount(10_000, 10_000, false);
+
+            assertThat(amount.percentOff(150)).isEqualTo(new OrderAmount(10_000, 0, false));
+        }
+    }
+
+    @Nested
+    class 할인_한도가_있는_정률_할인 {
+
+        private final Money 한도 = new Money(10_000);
+
+        @Test
+        void 할인액이_한도보다_적으면_할인율만큼_뺀다() {
+            OrderAmount amount = new OrderAmount(30_000, 30_000, false);
+
+            // 30,000 × 20% = 6,000
+            assertThat(amount.percentOff(20, 한도).payment()).isEqualTo(new Money(24_000));
+        }
+
+        @Test
+        void 할인액이_한도와_같으면_한도만큼_뺀다() {
+            OrderAmount amount = new OrderAmount(50_000, 50_000, false);
+
+            // 50,000 × 20% = 10,000
+            assertThat(amount.percentOff(20, 한도).payment()).isEqualTo(new Money(40_000));
+        }
+
+        @Test
+        void 할인액이_한도보다_많으면_한도만큼만_뺀다() {
+            OrderAmount amount = new OrderAmount(60_000, 57_000, false);
+
+            // 57,000 × 20% = 11,400 → 한도 10,000
+            assertThat(amount.percentOff(20, 한도).payment()).isEqualTo(new Money(47_000));
+        }
+
+        @Test
+        void 할인액의_원_미만은_버린다() {
+            OrderAmount amount = new OrderAmount(12_345, 12_345, false);
+
+            // 12,345 × 10% = 1,234.5 → 1,234
+            assertThat(amount.percentOff(10, 한도).payment()).isEqualTo(new Money(11_111));
+        }
     }
 
     @Nested
@@ -36,28 +99,28 @@ class OrderAmountTest {
         void 결제_금액이_50000원_미만이면_3000원을_붙인다() {
             OrderAmount amount = new OrderAmount(49_999, 49_999, false);
 
-            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(Money.of(52_999));
+            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(new Money(52_999));
         }
 
         @Test
         void 결제_금액이_50000원_이상이면_붙이지_않는다() {
             OrderAmount amount = new OrderAmount(50_000, 50_000, false);
 
-            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(Money.of(50_000));
+            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(new Money(50_000));
         }
 
         @Test
         void 배송비가_면제되는_등급이면_붙이지_않는다() {
             OrderAmount amount = new OrderAmount(20_000, 20_000, false);
 
-            assertThat(amount.withShippingFee(Grade.VIP).payment()).isEqualTo(Money.of(20_000));
+            assertThat(amount.withShippingFee(Grade.VIP).payment()).isEqualTo(new Money(20_000));
         }
 
         @Test
         void 무료_배송이면_붙이지_않는다() {
             OrderAmount amount = new OrderAmount(20_000, 20_000, true);
 
-            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(Money.of(20_000));
+            assertThat(amount.withShippingFee(Grade.NORMAL).payment()).isEqualTo(new Money(20_000));
         }
     }
 
@@ -68,14 +131,21 @@ class OrderAmountTest {
         void 일요일이면_1000원을_뺀다() {
             OrderAmount amount = new OrderAmount(20_000, 23_000, false);
 
-            assertThat(amount.withSundayDiscount(SUNDAY).payment()).isEqualTo(Money.of(22_000));
+            assertThat(amount.withSundayDiscount(SUNDAY).payment()).isEqualTo(new Money(22_000));
+        }
+
+        @Test
+        void 결제_금액이_1000원보다_적으면_0원이_된다() {
+            OrderAmount amount = new OrderAmount(500, 450, false);
+
+            assertThat(amount.withSundayDiscount(SUNDAY).payment()).isEqualTo(Money.ZERO);
         }
 
         @Test
         void 일요일이_아니면_그대로다() {
             OrderAmount amount = new OrderAmount(20_000, 23_000, false);
 
-            assertThat(amount.withSundayDiscount(WEDNESDAY).payment()).isEqualTo(Money.of(23_000));
+            assertThat(amount.withSundayDiscount(WEDNESDAY).payment()).isEqualTo(new Money(23_000));
         }
     }
 }

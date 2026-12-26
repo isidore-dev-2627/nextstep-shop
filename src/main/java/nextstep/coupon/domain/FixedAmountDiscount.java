@@ -9,6 +9,6 @@ public record FixedAmountDiscount(Money discount) implements CouponPolicy {
 
     @Override
     public OrderAmount applyTo(OrderAmount amount, Grade grade) {
-        return amount.minus(discount);
+        return amount.discount(discount);
     }
 }

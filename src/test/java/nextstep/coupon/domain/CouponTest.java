@@ -37,6 +37,19 @@ class CouponTest {
     }
 
     @Nested
+    class 할인_한도가_있는_정률_쿠폰 {
+
+        @Test
+        void 할인율만큼_빼되_할인_한도까지만_뺀다() {
+            Coupon coupon = aCoupon().rate(20, 10_000).build();
+            OrderAmount amount = new OrderAmount(60_000, 57_000, false);
+
+            // 57,000 × 20% = 11,400 → 한도 10,000
+            assertThat(coupon.applyTo(amount, Grade.GOLD)).isEqualTo(new OrderAmount(60_000, 47_000, false));
+        }
+    }
+
+    @Nested
     class 무료_배송_쿠폰 {
 
         private final Coupon coupon = aCoupon().freeShipping().build();

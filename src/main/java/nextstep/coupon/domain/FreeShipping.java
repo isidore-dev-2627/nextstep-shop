@@ -12,7 +12,7 @@ import nextstep.order.domain.OrderAmount;
  */
 public record FreeShipping() implements CouponPolicy {
 
-    private static final Money MINIMUM_PRODUCT_TOTAL = Money.of(10_000);
+    private static final Money MINIMUM_PRODUCT_TOTAL = new Money(10_000);
 
     @Override
     public OrderAmount applyTo(OrderAmount amount, Grade grade) {

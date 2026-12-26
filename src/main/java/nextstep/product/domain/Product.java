@@ -41,6 +41,6 @@ public class Product {
     }
 
     public Money priceOf(Quantity quantity) {
-        return Money.of(price).times(quantity.value());
+        return new Money(price).times(quantity.value());
     }
 }
