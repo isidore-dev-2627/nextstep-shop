@@ -1,5 +1,6 @@
 package nextstep.order.domain;
 
+import nextstep.common.domain.BusinessRuleException;
 import nextstep.common.domain.Money;
 import nextstep.member.domain.Grade;
 import nextstep.point.domain.PointUsage;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class OrderAmountTest {
 
@@ -165,6 +167,15 @@ class OrderAmountTest {
             OrderAmount amount = new OrderAmount(20_000, 18_000, false);
 
             assertThat(amount.usePoint(new PointUsage(18_000)).payment()).isEqualTo(Money.ZERO);
+        }
+
+        @Test
+        void 결제_금액보다_많은_포인트를_사용하면_실패한다() {
+            OrderAmount amount = new OrderAmount(20_000, 18_000, false);
+
+            assertThatThrownBy(() -> amount.usePoint(new PointUsage(18_100)))
+                    .isInstanceOf(BusinessRuleException.class)
+                    .hasMessage("결제 금액보다 많은 포인트를 사용할 수 없습니다.");
         }
 
         @Test
