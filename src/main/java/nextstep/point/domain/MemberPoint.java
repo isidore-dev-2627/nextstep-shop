@@ -36,6 +36,6 @@ public class MemberPoint {
     }
 
     public void earn(Point earned) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        this.point = point.plus(earned);
     }
 }
