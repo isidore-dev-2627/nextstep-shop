@@ -36,14 +36,6 @@ public final class OrderAmount {
         this(new Money(productTotal), new Money(payment), shipping);
     }
 
-    public OrderAmount(int productTotal, int payment, boolean shippingFree) {
-        this(new Money(productTotal), new Money(payment), shippingFree);
-    }
-
-    public OrderAmount(Money productTotal, Money payment, boolean shippingFree) {
-        this(productTotal, payment, shippingFree ? Shipping.FREE : Shipping.UNDECIDED);
-    }
-
     public OrderAmount(Money productTotal, Money payment, Shipping shipping) {
         this.productTotal = productTotal;
         this.payment = payment;
