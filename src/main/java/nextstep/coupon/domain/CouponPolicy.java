@@ -7,4 +7,8 @@ import nextstep.order.domain.OrderAmount;
 public interface CouponPolicy {
 
     OrderAmount applyTo(OrderAmount amount, Grade grade);
+
+    /** 이 등급이 쓸 수 있는 쿠폰인지 검사한다. 쓸 수 없으면 주문을 거절한다. 기본은 모든 등급이 쓸 수 있다. */
+    default void checkUsableBy(Grade grade) {
+    }
 }

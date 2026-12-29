@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static nextstep.fixture.CouponBuilder.aCoupon;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class CouponTest {
@@ -70,6 +71,18 @@ class CouponTest {
         }
 
         @Test
+        void 배송비가_면제되는_등급은_쓸_수_있는지_검사하면_거절된다() {
+            assertThatThrownBy(() -> coupon.checkUsableBy(Grade.VIP))
+                    .isInstanceOf(BusinessRuleException.class)
+                    .hasMessage("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
+        }
+
+        @Test
+        void 배송비가_면제되지_않는_등급은_쓸_수_있다() {
+            assertThatCode(() -> coupon.checkUsableBy(Grade.NORMAL)).doesNotThrowAnyException();
+        }
+
+        @Test
         void 배송비가_면제되는_등급은_쓸_수_없다() {
             OrderAmount amount = new OrderAmount(20_000, 18_000);
 
@@ -77,6 +90,13 @@ class CouponTest {
                     .isInstanceOf(BusinessRuleException.class)
                     .hasMessage("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
         }
+    }
+
+    @Test
+    void 무료_배송이_아닌_쿠폰은_모든_등급이_쓸_수_있다() {
+        Coupon coupon = aCoupon().fixedAmount(6_000).build();
+
+        assertThatCode(() -> coupon.checkUsableBy(Grade.VIP)).doesNotThrowAnyException();
     }
 
     @Test
