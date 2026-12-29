@@ -25,7 +25,9 @@ public class Order {
         this(grade, lines, coupon, PointUsage.NONE);
     }
 
+    /** 등급이 쓸 수 없는 쿠폰이면 주문을 만들 수 없다. 예: VIP 회원 + 무료 배송 쿠폰 */
     public Order(Grade grade, OrderLines lines, CouponPolicy coupon, PointUsage pointUsage) {
+        coupon.checkUsableBy(grade);
         this.grade = grade;
         this.lines = lines;
         this.coupon = coupon;
