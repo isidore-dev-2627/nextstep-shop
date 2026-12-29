@@ -38,7 +38,7 @@ public class Coupon implements CouponPolicy {
     /** 쿠폰 종류에 맞는 할인 정책에 이 등급이 쓸 수 있는지 묻는다. */
     @Override
     public void checkUsableBy(Grade grade) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        CouponKind.policyOf(type, amount, rate).checkUsableBy(grade);
     }
 
     /** 쿠폰 종류에 맞는 할인 정책을 주문 금액에 적용한다. */

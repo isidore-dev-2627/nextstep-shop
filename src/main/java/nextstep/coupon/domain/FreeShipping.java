@@ -16,7 +16,9 @@ public record FreeShipping() implements CouponPolicy {
 
     @Override
     public void checkUsableBy(Grade grade) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        if (grade.isShippingFree()) {
+            throw new BusinessRuleException("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
+        }
     }
 
     @Override
