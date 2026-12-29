@@ -27,6 +27,15 @@ public final class OrderAmount {
         this(productTotal, productTotal, Shipping.UNDECIDED);
     }
 
+    /** 배송 상태를 아직 정하지 않은 주문 금액. */
+    public OrderAmount(int productTotal, int payment) {
+        this(productTotal, payment, Shipping.UNDECIDED);
+    }
+
+    public OrderAmount(int productTotal, int payment, Shipping shipping) {
+        this(new Money(productTotal), new Money(payment), shipping);
+    }
+
     public OrderAmount(int productTotal, int payment, boolean shippingFree) {
         this(new Money(productTotal), new Money(payment), shippingFree);
     }
