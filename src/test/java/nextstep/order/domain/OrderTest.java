@@ -1,5 +1,6 @@
 package nextstep.order.domain;
 
+import nextstep.common.domain.BusinessRuleException;
 import nextstep.common.domain.Money;
 import nextstep.coupon.domain.CouponPolicy;
 import nextstep.coupon.domain.FixedAmountDiscount;
@@ -15,6 +16,7 @@ import java.util.List;
 
 import static nextstep.fixture.ProductBuilder.aProduct;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class OrderTest {
 
@@ -47,6 +49,13 @@ class OrderTest {
         Order order = new Order(Grade.NORMAL, 상품_한개(20_000), new FreeShipping());
 
         assertThat(order.payment(WEDNESDAY)).isEqualTo(new Money(20_000));
+    }
+
+    @Test
+    void 배송비가_면제되는_등급과_무료_배송_쿠폰으로는_주문을_만들_수_없다() {
+        assertThatThrownBy(() -> new Order(Grade.VIP, 상품_한개(20_000), new FreeShipping()))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
     }
 
     @Test
