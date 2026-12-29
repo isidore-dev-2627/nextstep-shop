@@ -23,11 +23,14 @@ public enum Shipping {
 
     /** 배송비를 면제한다. 배송비를 이미 붙였다면 면제할 수 없다. */
     public Shipping exempt() {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        if (this == CHARGED) {
+            throw new IllegalStateException("배송비를 붙인 뒤에는 무료 배송으로 바꿀 수 없습니다.");
+        }
+        return FREE;
     }
 
     /** 아직 무료 배송도, 배송비 부과도 정하지 않았는지. */
     public boolean isUndecided() {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return this == UNDECIDED;
     }
 }
