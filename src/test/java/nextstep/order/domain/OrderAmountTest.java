@@ -128,6 +128,35 @@ class OrderAmountTest {
     }
 
     @Nested
+    class 배송_상태 {
+
+        @Test
+        void 무료_배송이면_배송비_단계를_지나도_적립_대상_금액에서_뺄_배송비가_없다() {
+            OrderAmount amount = new OrderAmount(20_000, 20_000, true);
+
+            assertThat(amount.withShippingFee(Grade.NORMAL).pointEarnableAmount()).isEqualTo(new Money(20_000));
+        }
+
+        @Test
+        void 배송비를_붙인_뒤에는_무료_배송으로_바꿀_수_없다() {
+            OrderAmount charged = new OrderAmount(20_000, 20_000, false).withShippingFee(Grade.NORMAL);
+
+            assertThatThrownBy(charged::freeShipping)
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessage("배송비를 붙인 뒤에는 무료 배송으로 바꿀 수 없습니다.");
+        }
+
+        @Test
+        void 배송비는_한_번만_붙는다() {
+            OrderAmount amount = new OrderAmount(20_000, 20_000, false);
+
+            // 20,000 + 3,000. 다시 배송비 단계를 지나도 23,000은 50,000 미만이지만 더 붙지 않는다
+            assertThat(amount.withShippingFee(Grade.NORMAL).withShippingFee(Grade.NORMAL).payment())
+                    .isEqualTo(new Money(23_000));
+        }
+    }
+
+    @Nested
     class 일요일_할인 {
 
         @Test
