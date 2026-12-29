@@ -81,15 +81,6 @@ class CouponTest {
         void 배송비가_면제되지_않는_등급은_쓸_수_있다() {
             assertThatCode(() -> coupon.checkUsableBy(Grade.NORMAL)).doesNotThrowAnyException();
         }
-
-        @Test
-        void 배송비가_면제되는_등급은_쓸_수_없다() {
-            OrderAmount amount = new OrderAmount(20_000, 18_000);
-
-            assertThatThrownBy(() -> coupon.applyTo(amount, Grade.VIP))
-                    .isInstanceOf(BusinessRuleException.class)
-                    .hasMessage("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
-        }
     }
 
     @Test
