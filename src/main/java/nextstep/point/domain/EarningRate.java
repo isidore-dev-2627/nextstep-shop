@@ -12,10 +12,14 @@ public record EarningRate(int percent) {
 
     /** 적립 대상 금액에 적립률을 곱한 적립 포인트. 1포인트 미만은 버린다. */
     public Point earn(Money amount) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return new Point(amount.percent(percent).toInt());
     }
 
     private static int percentOf(Grade grade) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return switch (grade) {
+            case NORMAL -> 1;
+            case GOLD -> 2;
+            case VIP -> 3;
+        };
     }
 }
