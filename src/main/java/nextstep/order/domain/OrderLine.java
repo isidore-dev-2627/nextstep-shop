@@ -22,12 +22,4 @@ public class OrderLine {
     public Money amount() {
         return product.priceOf(quantity);
     }
-
-    public boolean hasEnoughStock() {
-        return product.hasStock(quantity);
-    }
-
-    public void decreaseStock() {
-        product.decreaseStock(quantity);
-    }
 }
