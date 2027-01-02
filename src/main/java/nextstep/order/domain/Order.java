@@ -1,7 +1,6 @@
 package nextstep.order.domain;
 
 import nextstep.common.domain.Money;
-import nextstep.coupon.domain.CouponPolicy;
 import nextstep.member.domain.Grade;
 import nextstep.point.domain.PointUsage;
 

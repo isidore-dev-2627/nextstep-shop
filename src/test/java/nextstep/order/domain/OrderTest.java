@@ -2,7 +2,6 @@ package nextstep.order.domain;
 
 import nextstep.common.domain.BusinessRuleException;
 import nextstep.common.domain.Money;
-import nextstep.coupon.domain.CouponPolicy;
 import nextstep.coupon.domain.FixedAmountDiscount;
 import nextstep.coupon.domain.FreeShipping;
 import nextstep.coupon.domain.NoDiscount;

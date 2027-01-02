@@ -2,11 +2,11 @@ package nextstep.order.application;
 
 import lombok.RequiredArgsConstructor;
 import nextstep.common.domain.Money;
-import nextstep.coupon.domain.CouponPolicy;
 import nextstep.coupon.domain.NoDiscount;
 import nextstep.coupon.infra.CouponRepository;
 import nextstep.member.domain.Member;
 import nextstep.member.infra.MemberRepository;
+import nextstep.order.domain.CouponPolicy;
 import nextstep.order.domain.Order;
 import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;

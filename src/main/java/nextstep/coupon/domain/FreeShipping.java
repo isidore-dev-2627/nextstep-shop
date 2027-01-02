@@ -3,6 +3,7 @@ package nextstep.coupon.domain;
 import nextstep.common.domain.BusinessRuleException;
 import nextstep.common.domain.Money;
 import nextstep.member.domain.Grade;
+import nextstep.order.domain.CouponPolicy;
 import nextstep.order.domain.OrderAmount;
 
 /**
