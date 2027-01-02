@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 
-import static nextstep.fixture.ProductBuilder.aProduct;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -25,7 +24,7 @@ class OrderTest {
     private static final CouponPolicy NO_COUPON = new NoDiscount();
 
     private static OrderLines 상품_한개(int price) {
-        return new OrderLines(List.of(new OrderLine(aProduct().price(price).build(), 1)));
+        return new OrderLines(List.of(new OrderLine(price, 1)));
     }
 
     @Test
