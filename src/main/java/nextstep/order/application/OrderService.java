@@ -2,8 +2,8 @@ package nextstep.order.application;
 
 import lombok.RequiredArgsConstructor;
 import nextstep.common.domain.Money;
-import nextstep.member.domain.Member;
-import nextstep.member.infra.MemberRepository;
+import nextstep.member.application.MemberService;
+import nextstep.member.application.Orderer;
 import nextstep.order.domain.Order;
 import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;
@@ -24,7 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OrderService {
 
-    private final MemberRepository memberRepository;
+    private final MemberService memberService;
     private final ProductService productService;
     private final CouponPolicies couponPolicies;
     private final PointService pointService;
@@ -38,21 +38,21 @@ public class OrderService {
      * 포인트 사용 조건을 어기면 결제 전에 실패하므로 결제·재고·포인트·메일 중 어느 것도 바뀌지 않는다.
      */
     public OrderResult order(OrderCommand command) {
-        Member member = memberRepository.findById(command.memberId()).orElseThrow();
+        Orderer orderer = memberService.orderer(command.memberId());
         List<ProductQuantity> items = command.productQuantities();
         OrderLines orderLines = orderLines(items);
         productService.checkStock(items);
         PointUsage pointUsage = new PointUsage(command.usePoint());
-        Order order = new Order(member.getGrade(), orderLines, couponPolicies.policyOf(command.couponCode()), pointUsage);
+        Order order = new Order(orderer.grade(), orderLines, couponPolicies.policyOf(command.couponCode()), pointUsage);
         LocalDate today = LocalDate.now(clock);
         Money total = order.payment(today);
-        Point earnedPoint = pointService.earnablePoint(member.getGrade(), order.pointEarnableAmount(today));
-        pointService.use(member.getId(), pointUsage);
+        Point earnedPoint = pointService.earnablePoint(orderer.grade(), order.pointEarnableAmount(today));
+        pointService.use(command.memberId(), pointUsage);
 
-        paymentGateway.pay(member.getCardNo(), total.toInt());
+        paymentGateway.pay(orderer.cardNo(), total.toInt());
         productService.decreaseStock(items);
-        pointService.earn(member.getId(), earnedPoint);
-        mailGateway.send(member.getEmail(), "주문 완료: " + total.toInt());
+        pointService.earn(command.memberId(), earnedPoint);
+        mailGateway.send(orderer.email(), "주문 완료: " + total.toInt());
         return new OrderResult(total, pointUsage.point(), earnedPoint);
     }
 

@@ -11,6 +11,7 @@ import nextstep.fake.FakeMemberRepository;
 import nextstep.fake.FakePaymentGateway;
 import nextstep.fake.FakePaymentGateway.Payment;
 import nextstep.fake.FakeProductRepository;
+import nextstep.member.application.MemberService;
 import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
 import nextstep.point.application.PointService;
@@ -50,7 +51,7 @@ class OrderServiceTest {
 
     private OrderService orderServiceOn(LocalDate date) {
         Clock clock = Clock.fixed(date.atStartOfDay(ZONE).toInstant(), ZONE);
-        return new OrderService(memberRepository, new ProductService(productRepository), new CouponService(couponRepository), new PointService(new FakeMemberPointRepository()),
+        return new OrderService(new MemberService(memberRepository), new ProductService(productRepository), new CouponService(couponRepository), new PointService(new FakeMemberPointRepository()),
                 paymentGateway, mailGateway, clock);
     }
 
