@@ -10,6 +10,7 @@ import nextstep.fake.FakePaymentGateway;
 import nextstep.fake.FakeProductRepository;
 import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
+import nextstep.point.application.PointService;
 import nextstep.point.domain.MemberPoint;
 import nextstep.point.domain.Point;
 import nextstep.product.application.ProductService;
@@ -42,7 +43,7 @@ class OrderServicePointTest {
     private final FakeMailGateway mailGateway = new FakeMailGateway();
 
     private final OrderService orderService = new OrderService(memberRepository, new ProductService(productRepository),
-            new FakeCouponRepository(), memberPointRepository, paymentGateway, mailGateway,
+            new FakeCouponRepository(), new PointService(memberPointRepository), paymentGateway, mailGateway,
             Clock.fixed(WEDNESDAY.atStartOfDay(ZONE).toInstant(), ZONE));
 
     private Member 회원(Grade grade) {

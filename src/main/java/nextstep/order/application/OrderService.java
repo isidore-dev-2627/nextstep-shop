@@ -10,10 +10,9 @@ import nextstep.member.infra.MemberRepository;
 import nextstep.order.domain.Order;
 import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;
-import nextstep.point.domain.MemberPoint;
+import nextstep.point.application.PointService;
 import nextstep.point.domain.Point;
 import nextstep.point.domain.PointUsage;
-import nextstep.point.infra.MemberPointRepository;
 import nextstep.product.application.ProductQuantity;
 import nextstep.product.application.ProductService;
 import org.springframework.stereotype.Service;
@@ -33,7 +32,7 @@ public class OrderService {
     private final MemberRepository memberRepository;
     private final ProductService productService;
     private final CouponRepository couponRepository;
-    private final MemberPointRepository memberPointRepository;
+    private final PointService pointService;
     private final PaymentGateway paymentGateway;
     private final MailGateway mailGateway;
     private final Clock clock;
@@ -52,14 +51,12 @@ public class OrderService {
         Order order = new Order(member.getGrade(), orderLines, coupon(command.couponCode()), pointUsage);
         LocalDate today = LocalDate.now(clock);
         Money total = order.payment(today);
-        Point earnedPoint = order.earnedPoint(today);
-        MemberPoint memberPoint = memberPointOf(member);
-        memberPoint.use(pointUsage);
+        Point earnedPoint = pointService.earnablePoint(member.getGrade(), order.pointEarnableAmount(today));
+        pointService.use(member.getId(), pointUsage);
 
         paymentGateway.pay(member.getCardNo(), total.toInt());
         productService.decreaseStock(items);
-        memberPoint.earn(earnedPoint);
-        memberPointRepository.save(memberPoint);
+        pointService.earn(member.getId(), earnedPoint);
         mailGateway.send(member.getEmail(), "주문 완료: " + total.toInt());
         return new OrderResult(total, pointUsage.point(), earnedPoint);
     }
@@ -67,12 +64,6 @@ public class OrderService {
     /** 포인트를 쓰지 않는 주문. 결제 금액만 돌려준다. */
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         return order(new OrderCommand(memberId, productIds, quantities, couponCode)).total().toInt();
-    }
-
-    /** 회원의 보유 포인트. 한 번도 적립하지 않은 회원은 0포인트로 시작한다. */
-    private MemberPoint memberPointOf(Member member) {
-        return memberPointRepository.findByMemberId(member.getId())
-                .orElseGet(() -> new MemberPoint(member.getId()));
     }
 
     /** 쿠폰 코드가 없으면 할인 없음. 등록되지 않은 코드면 null이 되어 결제 금액 계산에서 실패한다(레거시 동작). */
