@@ -2,6 +2,7 @@ package nextstep.order.application;
 
 import nextstep.common.domain.BusinessRuleException;
 import nextstep.common.domain.Money;
+import nextstep.coupon.application.CouponService;
 import nextstep.fake.FakeCouponRepository;
 import nextstep.fake.FakeMailGateway;
 import nextstep.fake.FakeMemberPointRepository;
@@ -43,7 +44,7 @@ class OrderServicePointTest {
     private final FakeMailGateway mailGateway = new FakeMailGateway();
 
     private final OrderService orderService = new OrderService(memberRepository, new ProductService(productRepository),
-            new FakeCouponRepository(), new PointService(memberPointRepository), paymentGateway, mailGateway,
+            new CouponService(new FakeCouponRepository()), new PointService(memberPointRepository), paymentGateway, mailGateway,
             Clock.fixed(WEDNESDAY.atStartOfDay(ZONE).toInstant(), ZONE));
 
     private Member 회원(Grade grade) {

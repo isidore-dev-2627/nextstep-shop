@@ -1,6 +1,7 @@
 package nextstep.order.application;
 
 import nextstep.common.domain.BusinessRuleException;
+import nextstep.coupon.application.CouponService;
 import nextstep.coupon.domain.Coupon;
 import nextstep.fake.FakeCouponRepository;
 import nextstep.fake.FakeMailGateway;
@@ -49,7 +50,7 @@ class OrderServiceTest {
 
     private OrderService orderServiceOn(LocalDate date) {
         Clock clock = Clock.fixed(date.atStartOfDay(ZONE).toInstant(), ZONE);
-        return new OrderService(memberRepository, new ProductService(productRepository), couponRepository, new PointService(new FakeMemberPointRepository()),
+        return new OrderService(memberRepository, new ProductService(productRepository), new CouponService(couponRepository), new PointService(new FakeMemberPointRepository()),
                 paymentGateway, mailGateway, clock);
     }
 

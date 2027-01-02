@@ -2,11 +2,8 @@ package nextstep.order.application;
 
 import lombok.RequiredArgsConstructor;
 import nextstep.common.domain.Money;
-import nextstep.coupon.domain.NoDiscount;
-import nextstep.coupon.infra.CouponRepository;
 import nextstep.member.domain.Member;
 import nextstep.member.infra.MemberRepository;
-import nextstep.order.domain.CouponPolicy;
 import nextstep.order.domain.Order;
 import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;
@@ -27,11 +24,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OrderService {
 
-    private static final CouponPolicy NO_COUPON = new NoDiscount();
-
     private final MemberRepository memberRepository;
     private final ProductService productService;
-    private final CouponRepository couponRepository;
+    private final CouponPolicies couponPolicies;
     private final PointService pointService;
     private final PaymentGateway paymentGateway;
     private final MailGateway mailGateway;
@@ -48,7 +43,7 @@ public class OrderService {
         OrderLines orderLines = orderLines(items);
         productService.checkStock(items);
         PointUsage pointUsage = new PointUsage(command.usePoint());
-        Order order = new Order(member.getGrade(), orderLines, coupon(command.couponCode()), pointUsage);
+        Order order = new Order(member.getGrade(), orderLines, couponPolicies.policyOf(command.couponCode()), pointUsage);
         LocalDate today = LocalDate.now(clock);
         Money total = order.payment(today);
         Point earnedPoint = pointService.earnablePoint(member.getGrade(), order.pointEarnableAmount(today));
@@ -64,14 +59,6 @@ public class OrderService {
     /** 포인트를 쓰지 않는 주문. 결제 금액만 돌려준다. */
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         return order(new OrderCommand(memberId, productIds, quantities, couponCode)).total().toInt();
-    }
-
-    /** 쿠폰 코드가 없으면 할인 없음. 등록되지 않은 코드면 null이 되어 결제 금액 계산에서 실패한다(레거시 동작). */
-    private CouponPolicy coupon(String couponCode) {
-        if (couponCode == null) {
-            return NO_COUPON;
-        }
-        return couponRepository.findByCode(couponCode);
     }
 
     /** 상품 컨텍스트에서 가격만 받아 주문 항목을 만든다. */
