@@ -43,8 +43,4 @@ public class Product {
     public void decreaseStock(Quantity quantity) {
         this.stock -= quantity.value();
     }
-
-    public Money priceOf(Quantity quantity) {
-        return new Money(price).times(quantity.value());
-    }
 }
