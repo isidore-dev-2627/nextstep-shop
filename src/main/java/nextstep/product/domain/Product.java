@@ -32,6 +32,10 @@ public class Product {
         this.stock = stock;
     }
 
+    public Money price() {
+        return new Money(price);
+    }
+
     public boolean hasStock(Quantity quantity) {
         return stock >= quantity.value();
     }

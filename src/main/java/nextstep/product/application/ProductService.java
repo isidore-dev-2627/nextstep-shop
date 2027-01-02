@@ -27,17 +27,21 @@ public class ProductService {
 
     /** 상품 가격. 없는 상품이면 NullPointerException이 난다(레거시 동작). */
     public Money priceOf(Long productId) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        return productRepository.findById(productId).price();
     }
 
     /** 재고가 모자란 상품이 하나라도 있으면 주문을 거절한다. */
     public void checkStock(List<ProductQuantity> items) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        for (ProductQuantity item : items) {
+            if (!productRepository.findById(item.productId()).hasStock(item.quantity())) {
+                throw new RuntimeException("재고 부족");
+            }
+        }
     }
 
     /** 상품마다 재고를 수량만큼 줄인다. */
     @Transactional
     public void decreaseStock(List<ProductQuantity> items) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        items.forEach(item -> productRepository.findById(item.productId()).decreaseStock(item.quantity()));
     }
 }
