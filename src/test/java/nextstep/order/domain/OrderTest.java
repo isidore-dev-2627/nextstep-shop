@@ -104,4 +104,36 @@ class OrderTest {
         // 60,000 × 0.95 = 57,000 - 5,000 = 52,000 → 52,000 × 2%
         assertThat(order.earnedPoint(WEDNESDAY)).isEqualTo(new Point(1_040));
     }
+
+    @Test
+    void 적립_대상_금액은_결제_금액에서_배송비를_뺀_금액이다() {
+        Order order = new Order(Grade.NORMAL, 상품_한개(30_000), NO_COUPON);
+
+        // 결제 금액 30,000 + 배송비 3,000 = 33,000 → 33,000 - 3,000
+        assertThat(order.pointEarnableAmount(WEDNESDAY)).isEqualTo(new Money(30_000));
+    }
+
+    @Test
+    void 적립_대상_금액은_할인을_모두_반영한_결제_금액이다() {
+        Order order = new Order(Grade.GOLD, 상품_한개(60_000), new FixedAmountDiscount(new Money(6_000)));
+
+        // 60,000 × 0.95 = 57,000 - 6,000 = 51,000 (배송비 없음)
+        assertThat(order.pointEarnableAmount(WEDNESDAY)).isEqualTo(new Money(51_000));
+    }
+
+    @Test
+    void 적립_대상_금액은_일요일_할인을_반영한다() {
+        Order order = new Order(Grade.NORMAL, 상품_한개(20_000), NO_COUPON);
+
+        // 20,000 + 3,000 - 1,000 = 22,000 → 22,000 - 3,000
+        assertThat(order.pointEarnableAmount(SUNDAY)).isEqualTo(new Money(19_000));
+    }
+
+    @Test
+    void 포인트로_결제한_금액은_적립_대상_금액에_들어가지_않는다() {
+        Order order = new Order(Grade.GOLD, 상품_한개(60_000), NO_COUPON, new PointUsage(5_000));
+
+        // 60,000 × 0.95 = 57,000 - 5,000 = 52,000
+        assertThat(order.pointEarnableAmount(WEDNESDAY)).isEqualTo(new Money(52_000));
+    }
 }

@@ -42,6 +42,11 @@ public class Order {
         return grade.earn(amount(orderDate).pointEarnableAmount());
     }
 
+    /** 포인트 적립 대상 금액: 결제 금액에서 배송비를 뺀 금액. 포인트로 결제한 금액은 들어가지 않는다. */
+    public Money pointEarnableAmount(LocalDate orderDate) {
+        throw new UnsupportedOperationException("아직 구현하지 않았다");
+    }
+
     private OrderAmount amount(LocalDate orderDate) {
         OrderAmount discounted = new OrderAmount(lines.productTotal()).discountBy(grade);
         return coupon.applyTo(discounted, grade)
