@@ -234,7 +234,7 @@ mailGateway.send(orderer.email(), "주문 완료: " + total.toInt());
 3. 포인트: `PointService`가 포인트 사용·적립을 맡는다. 등급별 적립률을 포인트 컨텍스트로 옮긴다. `OrderService`에서 `MemberPointRepository`를 뺀다.
 4. 쿠폰: `CouponPolicy`를 주문 컨텍스트로 옮기고, 주문 컨텍스트의 `CouponPolicies`를 쿠폰 컨텍스트가 구현해 쿠폰 코드로 할인 정책을 준다. `OrderService`에서 `CouponRepository`를 뺀다.
 5. 회원: 회원 컨텍스트에 `Orderer`를 정의하고 `MemberService`가 돌려준다. `OrderService`에서 `MemberRepository`를 뺀다.
-6. 패키지 의존 확인: 각 패키지가 "패키지 의존" 표의 TO-BE 열에 있는 클래스만 import하는지 확인한다.
+6. 패키지 의존 확인: 각 패키지가 "패키지 의존" 표의 TO-BE 열에 있는 클래스만 import하는지 확인한다. ArchUnit 테스트 `BoundedContextTest`가 이 규칙(순환 없음, 다른 컨텍스트의 Repository 금지, 컨텍스트별로 쓸 수 있는 클래스)을 검사한다. 표를 바꾸면 테스트도 함께 바꾼다.
 
 ## 정한 것
 
