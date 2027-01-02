@@ -1,0 +1,168 @@
+# Bounded Context 나누기
+
+4단계 리뷰 피드백: "Repository에 직접 접근하지 말고 Service 객체를 추가해 관련 로직을 이동해 보면 어떨까? 이번 기회에 DDD의 전략적 설계도 적용해 Bounded Context도 나눠보는 경험을 해보면 어떨까?"
+
+## 지금 상태
+
+패키지는 이미 `member`, `product`, `coupon`, `order`, `point`로 나뉘어 있다. 하지만 경계는 없다.
+
+- `OrderService`가 다른 패키지의 Repository 4개(`MemberRepository`, `ProductRepository`, `CouponRepository`, `MemberPointRepository`)를 직접 쓴다.
+- 주문이 다른 패키지의 엔티티를 직접 바꾼다. `OrderLine`이 `Product`를 들고 `product.decreaseStock()`을 부르고, `OrderService`가 `MemberPoint.use()`·`earn()`을 부른다.
+- 패키지가 서로의 클래스를 import한다. 아래에서 "A가 B의 X를 쓴다"는 A 패키지 코드가 B 패키지의 클래스 X를 import해서 쓴다는 뜻이다. 필드로 들고 있다는 뜻이 아니다.
+
+| 쓰는 쪽 | 쓰는 클래스 | 어디서 | 문제 |
+| --- | --- | --- | --- |
+| `order` | `coupon`의 `CouponPolicy`, `NoDiscount`, `CouponRepository` | `Order`가 `CouponPolicy`를 필드로 받고, `OrderService`가 쿠폰을 조회한다 | `coupon`과 순환 |
+| `coupon` | `order`의 `OrderAmount` | `CouponPolicy.applyTo(OrderAmount, Grade)`, `FreeShipping`이 `amount.freeShipping()`을 부른다 | `order`와 순환 |
+| `order` | `product`의 `Product`, `ProductRepository` | `OrderLine`이 `Product`를 필드로 들고 재고를 바꾼다 | `product`와 순환 |
+| `product` | `order`의 `Quantity` | `Product.hasStock(Quantity)`, `decreaseStock(Quantity)`, `priceOf(Quantity)` | `order`와 순환 |
+| `order` | `member`의 `Member`, `Grade`, `MemberRepository` | `OrderService`가 회원을 조회해 등급·카드 번호·이메일을 꺼낸다 | 엔티티를 직접 쓴다 |
+| `order` | `point`의 `MemberPoint`, `Point`, `PointUsage`, `MemberPointRepository` | `OrderService`가 `MemberPoint.use()`·`earn()`을 부르고 저장한다 | 엔티티를 직접 바꾼다 |
+| `member` | `point`의 `Point` | `Grade.earn(Money)`이 `Point`를 돌려준다 | 회원 등급이 포인트 타입에 묶인다 |
+| `coupon` | `member`의 `Grade` | `FreeShipping`이 `grade.isShippingFree()`를 묻는다 | 문제없음 |
+
+## 컨텍스트
+
+| 컨텍스트 | 책임 | 가진 것 |
+| --- | --- | --- |
+| 주문 (핵심) | 결제 금액 계산 순서, 결제, 주문 완료 메일 | `Order`, `OrderAmount`, `OrderLines`, `Shipping`, `PaymentGateway`, `MailGateway` |
+| 회원 | 가입, 등급 | `Member`, `Grade` |
+| 상품 | 상품 가격, 재고 | `Product` |
+| 쿠폰 | 쿠폰 등록, 쿠폰 종류별 할인 정책 | `Coupon`, `CouponKind`, 각 할인 정책 |
+| 포인트 | 보유 포인트, 사용·적립 규칙 | `MemberPoint`, `Point`, `PointUsage` |
+| 공유 커널 | 모든 컨텍스트가 같은 뜻으로 쓰는 값 | `Money`, `Quantity`, `BusinessRuleException` |
+
+## 컨텍스트 맵
+
+TO-BE에서 각 컨텍스트가 다른 컨텍스트의 어떤 클래스를 쓰는지다. 표에 없는 클래스는 쓰지 않는다.
+
+| 쓰는 쪽 | 쓰는 클래스 | 이유 |
+| --- | --- | --- |
+| 주문 | 회원의 `MemberService`, `Orderer`, `Grade` | 주문자 정보(`Orderer`: 등급, 카드 번호, 이메일)를 받고, 등급 할인·배송비 면제를 `Grade`에 묻는다 |
+| 주문 | 상품의 `ProductService` | 가격을 받고, 재고 확인·차감을 맡긴다 |
+| 주문 | 포인트의 `PointService`, `Point`, `PointUsage` | 포인트 사용·적립을 맡긴다 |
+| 쿠폰 | 주문의 `CouponPolicy`, `OrderAmount`, `CouponPolicies` | 주문이 정한 할인 정책 인터페이스를 구현한다 |
+| 쿠폰 | 회원의 `Grade` | 무료 배송 쿠폰이 배송비 면제 등급인지 묻는다 |
+| 포인트 | 회원의 `Grade` | 등급별 적립률을 정한다 |
+| 모두 | 공유 커널의 `Money`, `Quantity`, `BusinessRuleException` | 같은 뜻으로 쓰는 값 |
+
+- 주문은 쿠폰 패키지의 클래스를 하나도 쓰지 않는다. 주문이 인터페이스(`CouponPolicy`, `CouponPolicies`)를 정하고 쿠폰이 구현한다(의존성 역전). 그래서 순환이 없다.
+- 상품과 회원은 다른 컨텍스트의 클래스를 쓰지 않는다(공유 커널 제외).
+- 모든 컨텍스트는 같은 프로세스, 같은 DB, 같은 트랜잭션에서 돈다. 컨텍스트 사이 호출은 Application Service나 주문이 정한 인터페이스를 통한다. 이벤트나 별도 DB는 범위 밖이다.
+
+## 컨텍스트 사이에 주고받는 것
+
+다른 컨텍스트의 엔티티는 넘기지 않는다. ID를 건네고, 필요한 값만 받는다.
+
+| 주문이 부르는 곳 | 건네는 것 | 받는 것 / 하는 일 |
+| --- | --- | --- |
+| 회원 `MemberService` | 회원 ID | 주문자 정보: 등급, 카드 번호, 이메일 |
+| 상품 `ProductService` | 상품 ID, 수량 | 주문 항목의 가격. 재고 확인과 재고 차감은 상품 컨텍스트가 한다 |
+| 쿠폰 (`CouponPolicies` 구현) | 쿠폰 코드 | 할인 정책(`CouponPolicy`) |
+| 포인트 `PointService` | 회원 ID, 사용 포인트 / 적립 포인트 | 보유 포인트 검사·차감, 적립은 포인트 컨텍스트가 한다 |
+
+## 순환을 끊는 방법
+
+- **`Quantity`를 공유 커널로 옮긴다.** 주문과 상품이 같은 뜻(주문 수량 = 재고에서 빠질 수량)으로 쓴다.
+- **`CouponPolicy`를 주문 컨텍스트로 옮긴다.** 할인 정책은 "`OrderAmount`를 받아 새 `OrderAmount`를 돌려준다"는 주문의 모델이다.
+- **쿠폰 조회도 주문이 인터페이스로 정한다.** 주문 컨텍스트에 `CouponPolicies`(`policyOf(쿠폰 코드)`)를 두고 쿠폰 컨텍스트가 구현한다. 주문이 `CouponService`를 직접 부르면 `order`가 `coupon`의 클래스를 쓰게 되어 순환이 다시 생기기 때문이다. 코드가 없을 때 주는 `NoDiscount`도 구현 쪽으로 옮긴다.
+- **등급별 적립률을 포인트 컨텍스트로 옮긴다.** 적립률은 포인트 규칙이다. 포인트 컨텍스트가 회원의 `Grade`를 보고 적립률을 정하면, `member`는 `Point`를 import하지 않아도 된다.
+  - 등급 할인율과 배송비 면제는 지금처럼 `Grade`에 둔다. 주문과 쿠폰이 `Grade`에 묻는다.
+
+## AS-IS / TO-BE
+
+### 패키지 의존
+
+| 쓰는 쪽 | AS-IS에서 쓰는 다른 패키지 클래스 | TO-BE에서 쓰는 다른 패키지 클래스 |
+| --- | --- | --- |
+| `order` | `Member`, `Grade`, `MemberRepository` / `Product`, `ProductRepository` / `CouponPolicy`, `NoDiscount`, `CouponRepository` / `MemberPoint`, `Point`, `PointUsage`, `MemberPointRepository` | `MemberService`, `Orderer`, `Grade` / `ProductService` / `PointService`, `Point`, `PointUsage` |
+| `coupon` | `OrderAmount`, `Grade` | `CouponPolicy`, `CouponPolicies`, `OrderAmount`, `Grade` |
+| `product` | `order`의 `Quantity` | 없음(`common`의 `Quantity`) |
+| `point` | 없음 | `Grade` |
+| `member` | `Point` | 없음 |
+| 순환 | `order` ↔ `coupon`, `order` ↔ `product` | 없음 |
+
+### 컨텍스트별
+
+| 컨텍스트 | AS-IS | TO-BE |
+| --- | --- | --- |
+| 주문 | `OrderService`가 Repository 4개로 회원·상품·쿠폰·포인트를 직접 조회하고 바꾼다 | 각 컨텍스트의 Service만 부른다. 결제 금액 계산과 흐름 조율만 한다 |
+| 주문 | `OrderLine(Product, Quantity)`: 상품 엔티티를 들고 가격 계산·재고 확인·재고 차감을 한다 | `OrderLine(상품 ID, 가격, Quantity)`: 금액 계산만 한다 |
+| 주문 | `Order.earnedPoint(date)`가 `Grade.earn()`으로 적립 포인트까지 계산한다 | `Order`는 적립 대상 금액까지만 계산한다. 적립 포인트는 포인트 컨텍스트가 정한다 |
+| 주문 | 주문자로 `Member` 엔티티를 받아 `getGrade()`·`getCardNo()`·`getEmail()`을 꺼낸다 | 회원 컨텍스트가 정의한 주문자 정보 값(`Orderer`: 등급, 카드 번호, 이메일)을 받는다 |
+| 상품 | `ProductService`는 등록·목록 조회만 한다. 재고는 주문이 바꾼다 | `ProductService`가 가격 조회, 재고 확인, 재고 차감을 한다 |
+| 상품 | `Product`가 `order.domain.Quantity`를 받는다 | `common`의 `Quantity`를 받는다 |
+| 쿠폰 | `CouponPolicy`가 `coupon` 패키지에 있고 `OrderAmount`를 주고받는다(순환) | `CouponPolicy`는 주문 컨텍스트에 있고, 쿠폰이 구현한다 |
+| 쿠폰 | 주문이 `CouponRepository.findByCode()`로 쿠폰을 찾는다 | 쿠폰 컨텍스트가 주문의 `CouponPolicies`를 구현해 쿠폰 코드로 할인 정책을 준다. 코드가 없으면 할인 없음, 등록되지 않은 코드면 null(레거시 NPE 유지) |
+| 포인트 | `PointService`는 조회만 한다. 사용·적립은 주문이 `MemberPoint`를 직접 바꾸고 저장한다 | `PointService`가 사용(보유 포인트 검사·차감)과 적립을 한다 |
+| 포인트 | 등급별 적립률이 `Grade`에 있어 `Grade`가 `Point`를 돌려준다 | 포인트 컨텍스트가 `Grade`를 보고 적립률을 정한다. `Grade`는 `Point`를 쓰지 않는다 |
+| 회원 | `MemberService.find()`가 `Member` 엔티티를 돌려준다 | 회원 컨텍스트에 `Orderer`를 정의하고, `MemberService`가 회원 ID로 `Orderer`를 돌려주는 메서드를 더한다 |
+
+### `OrderService.order()`
+
+AS-IS
+
+```java
+Member member = memberRepository.findById(command.memberId()).orElseThrow();
+OrderLines orderLines = orderLines(command.productIds(), command.quantities()); // productRepository.findById
+orderLines.checkStock();
+PointUsage pointUsage = new PointUsage(command.usePoint());
+Order order = new Order(member.getGrade(), orderLines, coupon(command.couponCode()), pointUsage); // couponRepository
+LocalDate today = LocalDate.now(clock);
+Money total = order.payment(today);
+Point earnedPoint = order.earnedPoint(today);
+MemberPoint memberPoint = memberPointOf(member);                              // memberPointRepository
+memberPoint.use(pointUsage);
+
+paymentGateway.pay(member.getCardNo(), total.toInt());
+orderLines.decreaseStock();
+memberPoint.earn(earnedPoint);
+memberPointRepository.save(memberPoint);
+mailGateway.send(member.getEmail(), "주문 완료: " + total.toInt());
+```
+
+TO-BE (메서드 이름과 상품 ID·수량 목록의 타입 이름은 구현하며 정한다)
+
+```java
+Orderer orderer = memberService.orderer(command.memberId());
+OrderLines orderLines = orderLines(command);          // productService.priceOf(상품 ID)로 가격만 받는다
+productService.checkStock(command.items());
+PointUsage pointUsage = new PointUsage(command.usePoint());
+Order order = new Order(orderer.grade(), orderLines, couponPolicies.policyOf(command.couponCode()), pointUsage);
+LocalDate today = LocalDate.now(clock);
+Money total = order.payment(today);
+Point earnedPoint = pointService.earnablePoint(orderer.grade(), order.pointEarnableAmount(today));
+pointService.use(command.memberId(), pointUsage);    // 보유 포인트 검사·차감
+
+paymentGateway.pay(orderer.cardNo(), total.toInt());
+productService.decreaseStock(command.items());
+pointService.earn(command.memberId(), earnedPoint);
+mailGateway.send(orderer.email(), "주문 완료: " + total.toInt());
+```
+
+처리 순서와 실패 지점은 AS-IS와 같다. 다른 컨텍스트의 Repository와 엔티티가 `OrderService`에서 사라진다.
+
+## 지킬 것
+
+- 동작을 바꾸지 않는다. 특성 테스트(`OrderServiceTest`)와 인수 테스트는 그대로 통과해야 한다.
+  - 레거시 동작도 그대로 둔다. 예: 없는 상품 ID(`ProductRepository.findById`가 null) → NPE, 등록되지 않은 쿠폰 코드 → NPE, 재고 부족 → `RuntimeException("재고 부족")`.
+  - 처리 순서도 그대로 둔다: 회원 조회 → 주문 항목 → 재고 확인 → 포인트 사용 검증 → 주문 생성 → 금액 계산 → 보유 포인트 차감 → 결제 → 재고 차감 → 포인트 적립 → 메일.
+- 각 이동은 확장 → 이전 → 축소로 하고, 새 Service 메서드는 TDD로 만든다.
+
+## 진행 순서
+
+1. 공유 커널 정리: `Quantity`를 `common`으로 옮긴다.
+2. 상품: `ProductService`가 가격 조회·재고 확인·재고 차감을 맡는다. `OrderLine`은 `Product` 대신 상품 ID·가격·수량을 든다. `OrderService`에서 `ProductRepository`를 뺀다.
+3. 포인트: `PointService`가 포인트 사용·적립을 맡는다. 등급별 적립률을 포인트 컨텍스트로 옮긴다. `OrderService`에서 `MemberPointRepository`를 뺀다.
+4. 쿠폰: `CouponPolicy`를 주문 컨텍스트로 옮기고, 주문 컨텍스트의 `CouponPolicies`를 쿠폰 컨텍스트가 구현해 쿠폰 코드로 할인 정책을 준다. `OrderService`에서 `CouponRepository`를 뺀다.
+5. 회원: 회원 컨텍스트에 `Orderer`를 정의하고 `MemberService`가 돌려준다. `OrderService`에서 `MemberRepository`를 뺀다.
+6. 패키지 의존 확인: 각 패키지가 "패키지 의존" 표의 TO-BE 열에 있는 클래스만 import하는지 확인한다.
+
+## 정한 것
+
+- 주문자 정보(등급, 카드 번호, 이메일)는 회원 컨텍스트가 `Orderer`로 정의하고 `MemberService`가 돌려준다.
+  - 주문 컨텍스트가 정의하면 `MemberService`가 주문 패키지의 클래스를 돌려주게 되어 `member` → `order` 순환이 생긴다. 이를 피하려면 쿠폰처럼 주문이 인터페이스를 정하고 회원이 구현해야 하는데, 회원 쪽에 두는 편이 단순하다.
+
+## 정할 것
+
+- 리뷰어가 "일부 객체라도"라고 했다. 2(상품)와 3(포인트)은 꼭 하고, 4~5는 해 보면서 범위를 정하려고 한다.
