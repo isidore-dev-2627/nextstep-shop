@@ -3,7 +3,6 @@ package nextstep.order.domain;
 import nextstep.common.domain.Money;
 import nextstep.coupon.domain.CouponPolicy;
 import nextstep.member.domain.Grade;
-import nextstep.point.domain.Point;
 import nextstep.point.domain.PointUsage;
 
 import java.time.LocalDate;
@@ -11,7 +10,7 @@ import java.time.LocalDate;
 /**
  * 주문. 결제 금액은 다음 순서로 계산한다.
  * 상품 금액 합계 → 등급 할인 → 쿠폰 → 배송비 → 일요일 할인 → 포인트 사용
- * 적립 포인트는 결제 금액에서 배송비를 뺀 금액에 등급별 적립률을 곱한다. 포인트로 결제한 금액은 적립하지 않는다.
+ * 포인트 적립 대상 금액은 결제 금액에서 배송비를 뺀 금액이다. 포인트로 결제한 금액은 들어가지 않는다. 적립률은 포인트 컨텍스트가 정한다.
  */
 public class Order {
 
@@ -36,10 +35,6 @@ public class Order {
 
     public Money payment(LocalDate orderDate) {
         return amount(orderDate).payment();
-    }
-
-    public Point earnedPoint(LocalDate orderDate) {
-        return grade.earn(amount(orderDate).pointEarnableAmount());
     }
 
     /** 포인트 적립 대상 금액: 결제 금액에서 배송비를 뺀 금액. 포인트로 결제한 금액은 들어가지 않는다. */
