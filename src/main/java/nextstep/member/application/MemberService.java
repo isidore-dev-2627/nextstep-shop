@@ -27,4 +27,9 @@ public class MemberService {
     public Member find(Long id) {
         return memberRepository.findById(id).orElseThrow();
     }
+
+    /** 주문에 필요한 주문자 정보. 없는 회원이면 NoSuchElementException이 난다. */
+    public Orderer orderer(Long memberId) {
+        throw new UnsupportedOperationException("아직 구현하지 않았다");
+    }
 }
