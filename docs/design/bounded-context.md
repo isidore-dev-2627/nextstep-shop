@@ -178,7 +178,7 @@ memberPointRepository.save(memberPoint);
 mailGateway.send(member.getEmail(), "주문 완료: " + total.toInt());
 ```
 
-TO-BE (회원 부분의 `Orderer`, 쿠폰 부분의 `CouponPolicies`는 아직 구현 전이다)
+TO-BE (구현한 코드)
 
 ```java
 Orderer orderer = memberService.orderer(command.memberId());
@@ -209,7 +209,7 @@ mailGateway.send(orderer.email(), "주문 완료: " + total.toInt());
 
 ## 진행 순서
 
-상태: 1~3 완료, 4~5는 범위를 정하는 중, 6은 1~3 범위에서 확인했다.
+상태: 1~6 모두 완료했다. 각 패키지가 import하는 다른 컨텍스트의 클래스가 "패키지 의존" 표의 TO-BE 열과 같고, 순환이 없다.
 
 1. 공유 커널 정리: `Quantity`를 `common`으로 옮긴다.
 2. 상품: `ProductService`가 가격 조회·재고 확인·재고 차감을 맡는다. `OrderLine`은 `Product` 대신 가격·수량을 든다. `OrderService`에서 `ProductRepository`를 뺀다.
@@ -220,9 +220,6 @@ mailGateway.send(orderer.email(), "주문 완료: " + total.toInt());
 
 ## 정한 것
 
+- 범위: 리뷰어는 "일부 객체라도"라고 했지만 상품·포인트·쿠폰·회원을 모두 분리했다. `OrderService`는 다른 컨텍스트의 Repository를 하나도 쓰지 않는다.
 - 주문자 정보(등급, 카드 번호, 이메일)는 회원 컨텍스트가 `Orderer`로 정의하고 `MemberService`가 돌려준다.
   - 주문 컨텍스트가 정의하면 `MemberService`가 주문 패키지의 클래스를 돌려주게 되어 `member` → `order` 순환이 생긴다. 이를 피하려면 쿠폰처럼 주문이 인터페이스를 정하고 회원이 구현해야 하는데, 회원 쪽에 두는 편이 단순하다.
-
-## 정할 것
-
-- 리뷰어가 "일부 객체라도"라고 했다. 2(상품)와 3(포인트)은 꼭 하고, 4~5는 해 보면서 범위를 정하려고 한다.
