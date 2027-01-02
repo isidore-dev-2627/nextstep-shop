@@ -12,6 +12,7 @@ import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
 import nextstep.point.domain.MemberPoint;
 import nextstep.point.domain.Point;
+import nextstep.product.application.ProductService;
 import nextstep.product.domain.Product;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -40,7 +41,7 @@ class OrderServicePointTest {
     private final FakePaymentGateway paymentGateway = new FakePaymentGateway();
     private final FakeMailGateway mailGateway = new FakeMailGateway();
 
-    private final OrderService orderService = new OrderService(memberRepository, productRepository,
+    private final OrderService orderService = new OrderService(memberRepository, productRepository, new ProductService(productRepository),
             new FakeCouponRepository(), memberPointRepository, paymentGateway, mailGateway,
             Clock.fixed(WEDNESDAY.atStartOfDay(ZONE).toInstant(), ZONE));
 

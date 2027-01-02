@@ -12,6 +12,7 @@ import nextstep.fake.FakePaymentGateway.Payment;
 import nextstep.fake.FakeProductRepository;
 import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
+import nextstep.product.application.ProductService;
 import nextstep.product.domain.Product;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -47,7 +48,7 @@ class OrderServiceTest {
 
     private OrderService orderServiceOn(LocalDate date) {
         Clock clock = Clock.fixed(date.atStartOfDay(ZONE).toInstant(), ZONE);
-        return new OrderService(memberRepository, productRepository, couponRepository, new FakeMemberPointRepository(),
+        return new OrderService(memberRepository, productRepository, new ProductService(productRepository), couponRepository, new FakeMemberPointRepository(),
                 paymentGateway, mailGateway, clock);
     }
 

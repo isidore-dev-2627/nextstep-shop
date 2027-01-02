@@ -14,6 +14,7 @@ import nextstep.point.domain.MemberPoint;
 import nextstep.point.domain.Point;
 import nextstep.point.domain.PointUsage;
 import nextstep.point.infra.MemberPointRepository;
+import nextstep.product.application.ProductService;
 import nextstep.product.infra.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +33,7 @@ public class OrderService {
 
     private final MemberRepository memberRepository;
     private final ProductRepository productRepository;
+    private final ProductService productService;
     private final CouponRepository couponRepository;
     private final MemberPointRepository memberPointRepository;
     private final PaymentGateway paymentGateway;
@@ -46,7 +48,7 @@ public class OrderService {
     public OrderResult order(OrderCommand command) {
         Member member = memberRepository.findById(command.memberId()).orElseThrow();
         OrderLines orderLines = orderLines(command.productIds(), command.quantities());
-        orderLines.checkStock();
+        productService.checkStock(command.productQuantities());
         PointUsage pointUsage = new PointUsage(command.usePoint());
         Order order = new Order(member.getGrade(), orderLines, coupon(command.couponCode()), pointUsage);
         LocalDate today = LocalDate.now(clock);
@@ -56,7 +58,7 @@ public class OrderService {
         memberPoint.use(pointUsage);
 
         paymentGateway.pay(member.getCardNo(), total.toInt());
-        orderLines.decreaseStock();
+        productService.decreaseStock(command.productQuantities());
         memberPoint.earn(earnedPoint);
         memberPointRepository.save(memberPoint);
         mailGateway.send(member.getEmail(), "주문 완료: " + total.toInt());
