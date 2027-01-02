@@ -2,6 +2,7 @@ package nextstep.coupon.application;
 
 import lombok.RequiredArgsConstructor;
 import nextstep.coupon.domain.Coupon;
+import nextstep.coupon.domain.NoDiscount;
 import nextstep.coupon.infra.CouponRepository;
 import nextstep.order.application.CouponPolicies;
 import nextstep.order.domain.CouponPolicy;
@@ -12,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class CouponService implements CouponPolicies {
+
+    private static final CouponPolicy NO_COUPON = new NoDiscount();
 
     private final CouponRepository couponRepository;
 
@@ -24,8 +27,12 @@ public class CouponService implements CouponPolicies {
         return couponRepository.findByCode(code);
     }
 
+    /** 쿠폰 코드가 null이면 할인 없음. 등록되지 않은 코드면 null이다(레거시 동작: 주문할 때 NullPointerException). */
     @Override
     public CouponPolicy policyOf(String couponCode) {
-        throw new UnsupportedOperationException("아직 구현하지 않았다");
+        if (couponCode == null) {
+            return NO_COUPON;
+        }
+        return couponRepository.findByCode(couponCode);
     }
 }
