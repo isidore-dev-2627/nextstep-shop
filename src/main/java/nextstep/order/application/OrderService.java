@@ -14,14 +14,13 @@ import nextstep.point.domain.MemberPoint;
 import nextstep.point.domain.Point;
 import nextstep.point.domain.PointUsage;
 import nextstep.point.infra.MemberPointRepository;
+import nextstep.product.application.ProductQuantity;
 import nextstep.product.application.ProductService;
-import nextstep.product.infra.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -32,7 +31,6 @@ public class OrderService {
     private static final CouponPolicy NO_COUPON = new NoDiscount();
 
     private final MemberRepository memberRepository;
-    private final ProductRepository productRepository;
     private final ProductService productService;
     private final CouponRepository couponRepository;
     private final MemberPointRepository memberPointRepository;
@@ -47,8 +45,9 @@ public class OrderService {
      */
     public OrderResult order(OrderCommand command) {
         Member member = memberRepository.findById(command.memberId()).orElseThrow();
-        OrderLines orderLines = orderLines(command.productIds(), command.quantities());
-        productService.checkStock(command.productQuantities());
+        List<ProductQuantity> items = command.productQuantities();
+        OrderLines orderLines = orderLines(items);
+        productService.checkStock(items);
         PointUsage pointUsage = new PointUsage(command.usePoint());
         Order order = new Order(member.getGrade(), orderLines, coupon(command.couponCode()), pointUsage);
         LocalDate today = LocalDate.now(clock);
@@ -58,7 +57,7 @@ public class OrderService {
         memberPoint.use(pointUsage);
 
         paymentGateway.pay(member.getCardNo(), total.toInt());
-        productService.decreaseStock(command.productQuantities());
+        productService.decreaseStock(items);
         memberPoint.earn(earnedPoint);
         memberPointRepository.save(memberPoint);
         mailGateway.send(member.getEmail(), "주문 완료: " + total.toInt());
@@ -84,11 +83,10 @@ public class OrderService {
         return couponRepository.findByCode(couponCode);
     }
 
-    private OrderLines orderLines(List<Long> productIds, List<Integer> quantities) {
-        List<OrderLine> lines = new ArrayList<>();
-        for (int i = 0; i < productIds.size(); i++) {
-            lines.add(new OrderLine(productRepository.findById(productIds.get(i)), quantities.get(i)));
-        }
-        return new OrderLines(lines);
+    /** 상품 컨텍스트에서 가격만 받아 주문 항목을 만든다. */
+    private OrderLines orderLines(List<ProductQuantity> items) {
+        return new OrderLines(items.stream()
+                .map(item -> new OrderLine(productService.priceOf(item.productId()), item.quantity()))
+                .toList());
     }
 }

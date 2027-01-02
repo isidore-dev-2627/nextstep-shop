@@ -48,7 +48,7 @@ class OrderServiceTest {
 
     private OrderService orderServiceOn(LocalDate date) {
         Clock clock = Clock.fixed(date.atStartOfDay(ZONE).toInstant(), ZONE);
-        return new OrderService(memberRepository, productRepository, new ProductService(productRepository), couponRepository, new FakeMemberPointRepository(),
+        return new OrderService(memberRepository, new ProductService(productRepository), couponRepository, new FakeMemberPointRepository(),
                 paymentGateway, mailGateway, clock);
     }
 

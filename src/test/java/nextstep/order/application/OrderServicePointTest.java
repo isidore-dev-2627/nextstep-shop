@@ -41,7 +41,7 @@ class OrderServicePointTest {
     private final FakePaymentGateway paymentGateway = new FakePaymentGateway();
     private final FakeMailGateway mailGateway = new FakeMailGateway();
 
-    private final OrderService orderService = new OrderService(memberRepository, productRepository, new ProductService(productRepository),
+    private final OrderService orderService = new OrderService(memberRepository, new ProductService(productRepository),
             new FakeCouponRepository(), memberPointRepository, paymentGateway, mailGateway,
             Clock.fixed(WEDNESDAY.atStartOfDay(ZONE).toInstant(), ZONE));
 
