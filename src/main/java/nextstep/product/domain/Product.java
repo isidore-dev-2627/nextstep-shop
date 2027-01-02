@@ -4,7 +4,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import nextstep.common.domain.Money;
-import nextstep.order.domain.Quantity;
+import nextstep.common.domain.Quantity;
 
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;

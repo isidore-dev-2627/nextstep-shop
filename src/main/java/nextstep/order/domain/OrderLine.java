@@ -1,6 +1,7 @@
 package nextstep.order.domain;
 
 import nextstep.common.domain.Money;
+import nextstep.common.domain.Quantity;
 import nextstep.product.domain.Product;
 
 /** 주문 항목: 어떤 상품을 몇 개 사는지. */

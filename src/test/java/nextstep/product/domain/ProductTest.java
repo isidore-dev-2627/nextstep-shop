@@ -1,7 +1,7 @@
 package nextstep.product.domain;
 
 import nextstep.common.domain.Money;
-import nextstep.order.domain.Quantity;
+import nextstep.common.domain.Quantity;
 import org.junit.jupiter.api.Test;
 
 import static nextstep.fixture.ProductBuilder.aProduct;
